@@ -22,9 +22,21 @@ export const Login: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [toast, setToast] = useState<string | null>(null);
+
+  const triggerToast = (message: string) => {
+    setToast(message);
+    setTimeout(() => setToast(null), 4000);
+  };
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (profile !== "CIDADAO") {
+      triggerToast("Função em desenvolvimento nesta versão MVP. Por enquanto, acesse como Cidadão. 🚧");
+      return;
+    }
 
     if (!email.trim() || !password.trim() || !profile) {
       setError("Por favor, preencha todos os campos obrigatórios.");
@@ -34,34 +46,8 @@ export const Login: React.FC = () => {
     setLoading(true);
 
     try {
-      const payload = {
-        email: email.trim(),
-        senha: password,
-        perfil: profile,
-      };
-
-      /*
-        // TODO: Integrar com endpoint POST /api/auth/login do backend Java
-        const response = await fetch('http://localhost:8080/api/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-
-        if (!response.ok) {
-          throw new Error('Credenciais inválidas ou erro no servidor.');
-        }
-
-        const data = await response.json();
-      */
-
       await new Promise((resolve) => setTimeout(resolve, 800));
-
-      if (profile === "CIDADAO") {
-        navigate("/inicio");
-      } else {
-        navigate("/dashboard");
-      }
+      navigate("/inicio");
     } catch (err: any) {
       setError(err.message || "Ocorreu um erro ao entrar. Tente novamente.");
     } finally {
@@ -71,8 +57,14 @@ export const Login: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#FFFDDD] text-[#571A00] flex flex-col justify-between">
+      {toast && (
+        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 bg-[#571A00] text-[#FEE08A] border border-[#FEE08A] px-6 py-3 rounded-full shadow-xl font-bold text-sm text-center">
+          {toast}
+        </div>
+      )}
       {/* 1. Cabeçalho marrom (#571A00) ocupando 100% da largura (w-full) no topo, com logo alinhada */}
       <header className="w-full bg-[#571A00] shadow-md">
+
         <div className="w-full px-6 sm:px-8 py-3.5 sm:py-4 flex items-center justify-start">
           <button
             onClick={() => navigate("/")}
@@ -151,7 +143,10 @@ export const Login: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setProfile("ONG")}
+              onClick={() => {
+                setProfile("ONG");
+                triggerToast("Função em desenvolvimento nesta versão MVP. Por enquanto, acesse como Cidadão. 🚧");
+              }}
               className={`py-3 px-2 rounded-xl flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer border ${
                 profile === "ONG"
                   ? "bg-[#571A00] text-white border-[#571A00] shadow-md scale-[1.02]"
@@ -166,7 +161,10 @@ export const Login: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setProfile("GOVERNO")}
+              onClick={() => {
+                setProfile("GOVERNO");
+                triggerToast("Função em desenvolvimento nesta versão MVP. Por enquanto, acesse como Cidadão. 🚧");
+              }}
               className={`py-3 px-2 rounded-xl flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer border ${
                 profile === "GOVERNO"
                   ? "bg-[#571A00] text-white border-[#571A00] shadow-md scale-[1.02]"
@@ -178,6 +176,7 @@ export const Login: React.FC = () => {
                 Governo
               </span>
             </button>
+
           </div>
 
           {/* Link para Login ONG/Cuidador */}
@@ -244,7 +243,10 @@ export const Login: React.FC = () => {
             <div className="flex justify-end pt-1 pr-2">
               <button
                 type="button"
-                onClick={() => navigate("/cadastro")}
+                onClick={(e) => {
+                  e.preventDefault();
+                  triggerToast("Recuperação de senha em desenvolvimento nesta versão MVP. 🚧");
+                }}
                 className="font-corpo text-xs text-[#571A00] hover:underline font-semibold cursor-pointer"
               >
                 Esqueci minha senha
