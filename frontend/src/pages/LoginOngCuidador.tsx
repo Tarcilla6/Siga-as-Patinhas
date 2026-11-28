@@ -2,13 +2,32 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Building, User, Mail, Eye, EyeClosed, ShieldCheck } from "iconoir-react";
 
+const Toast = ({ message, onClose }: { message: string; onClose: () => void }) => {
+  React.useEffect(() => {
+    const timer = setTimeout(onClose, 3000);
+    return () => clearTimeout(timer);
+  }, [onClose]);
+
+  return (
+    <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 bg-[#571A00] text-[#FEE08A] border border-[#FEE08A] px-6 py-3 rounded-full shadow-xl font-bold text-sm text-center">
+      {message}
+    </div>
+  );
+};
+
 const LoginOngCuidador: React.FC = () => {
   const navigate = useNavigate();
   const [role, setRole] = useState<"ONG" | "Cuidador">("Cuidador");
   const [showPassword, setShowPassword] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const handleLogin = () => {
+      setToastMessage("Função em desenvolvimento nesta versão MVP. Por enquanto, acesse como Cidadão. 🚧");
+  };
 
   return (
     <div className="min-h-screen bg-[#FFFDDD] text-[#571A00]">
+      {toastMessage && <Toast message={toastMessage} onClose={() => setToastMessage(null)} />}
       <header className="w-full bg-[#571A00] text-[#FFFDDD]">
         <div className="w-full px-6 sm:px-8 py-4 flex items-center justify-between">
           <button onClick={() => navigate("/login")} className="w-10 h-10 rounded-full bg-[#FEE08A] flex items-center justify-center text-[#571A00] hover:scale-105 transition-transform">
@@ -62,7 +81,7 @@ const LoginOngCuidador: React.FC = () => {
           </div>
         </div>
 
-        <button className="w-full mt-8 py-4 rounded-full bg-[#571A00] text-white font-bold hover:-translate-y-0.5 active:scale-95 transition-all">
+        <button onClick={handleLogin} className="w-full mt-8 py-4 rounded-full bg-[#571A00] text-white font-bold hover:-translate-y-0.5 active:scale-95 transition-all">
           Entrar como {role}
         </button>
 
@@ -83,3 +102,4 @@ const LoginOngCuidador: React.FC = () => {
 };
 
 export default LoginOngCuidador;
+

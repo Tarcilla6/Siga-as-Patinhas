@@ -24,12 +24,12 @@ const Toast = ({
   onClose: () => void;
 }) => {
   useEffect(() => {
-    const timer = setTimeout(onClose, 2000);
+    const timer = setTimeout(onClose, 4000);
     return () => clearTimeout(timer);
   }, [onClose]);
 
   return (
-    <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#571A00] text-[#FEE08A] px-6 py-3 rounded-full shadow-lg font-bold text-sm animate-fade-in-out">
+    <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-[#571A00] text-[#FEE08A] border border-[#FEE08A] px-6 py-3 rounded-full shadow-xl font-bold text-sm text-center animate-fade-in-out">
       {message}
     </div>
   );
@@ -43,6 +43,11 @@ const HomeCompartilhada: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
+  const triggerToast = (message: string) => {
+    setToast(message);
+  };
+
+
 
   useEffect(() => {
     const timer = setTimeout(() => setLoading(false), 450);
@@ -93,13 +98,28 @@ const HomeCompartilhada: React.FC = () => {
         {/* Cards de Ação */}
         <section className="grid grid-cols-3 gap-3 mb-8">
           {[
-            { label: "Adotar", icon: Heart },
-            { label: "Denunciar", icon: WarningTriangle },
-            { label: "Minhas denúncias", icon: ShieldAlert },
-          ].map(({ label, icon: Icon }) => (
+            {
+              label: "Adotar",
+              icon: Heart,
+              action: () => navigate("/adocao"),
+            },
+            {
+              label: "Denunciar",
+              icon: WarningTriangle,
+              action: () =>
+                triggerToast("Tela em desenvolvimento nesta versão MVP. 🚧"),
+            },
+            {
+              label: "Minhas denúncias",
+              icon: ShieldAlert,
+              action: () =>
+                triggerToast("Tela em desenvolvimento nesta versão MVP. 🚧"),
+            },
+          ].map(({ label, icon: Icon, action }) => (
             <button
               key={label}
-              className="bg-[#FEE08A] border border-[#571A00] p-4 rounded-2xl text-[#571A00] font-bold text-sm text-center flex flex-col items-center gap-2 transition-transform hover:-translate-y-0.5 active:scale-95"
+              onClick={action}
+              className="bg-[#FEE08A] border border-[#571A00] p-4 rounded-2xl text-[#571A00] font-bold text-sm text-center flex flex-col items-center gap-2 transition-transform hover:-translate-y-0.5 active:scale-95 cursor-pointer"
             >
               <Icon className="w-6 h-6" />
               {label}
@@ -202,8 +222,11 @@ const HomeCompartilhada: React.FC = () => {
         </div>
 
         {/* Alerta e Métricas */}
-        <section>
-          <div className="bg-[#AFCFFE] p-4 rounded-2xl mb-4 flex items-center gap-4">
+        <section className="mt-8">
+          <div
+            onClick={() => triggerToast("Tela em desenvolvimento nesta versão MVP. 🚧")}
+            className="bg-[#AFCFFE] p-4 rounded-2xl mb-4 flex items-center gap-4 cursor-pointer"
+          >
             <div className="bg-[#571A00] p-2 rounded-xl text-[#FFFDDD]">
               <WarningTriangle className="w-5 h-5" />
             </div>
@@ -244,7 +267,7 @@ const HomeCompartilhada: React.FC = () => {
           100% { opacity: 0; transform: translate(-50%, -20px); }
         }
         .animate-fade-in-out {
-          animation: fade-in-out 2s ease-in-out forwards;
+          animation: fade-in-out 4s ease-in-out forwards;
         }
       `}</style>
     </div>
