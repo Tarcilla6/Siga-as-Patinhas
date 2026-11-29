@@ -1,5 +1,6 @@
 package br.com.sigaaspatinhas.backend.Service;
 
+import br.com.sigaaspatinhas.backend.exception.NaoEncontradoException;
 import br.com.sigaaspatinhas.backend.Model.UsuarioModel;
 import br.com.sigaaspatinhas.backend.Model.Perfil;
 import br.com.sigaaspatinhas.backend.Model.OngModel;
@@ -159,7 +160,7 @@ public class UsuarioService {
             String cpf) {
 
         UsuarioModel usuario = usuarioRepository.buscarPorId(id)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+                .orElseThrow(() -> new NaoEncontradoException("Usuário não encontrado."));
 
         if (nome == null || nome.isBlank()) {
             throw new RuntimeException("O nome é obrigatório.");
@@ -207,7 +208,7 @@ public class UsuarioService {
             String confirmarSenha) {
 
         UsuarioModel usuario = usuarioRepository.buscarPorId(id)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+                .orElseThrow(() -> new NaoEncontradoException("Usuário não encontrado."));
 
         if (!passwordEncoder.matches(senhaAtual, usuario.getSenhaHash())) {
             throw new RuntimeException("Senha atual incorreta.");
@@ -252,7 +253,7 @@ public class UsuarioService {
     public ResponsavelModel verificarResponsavel(UUID id) {
 
         ResponsavelModel responsavel = responsavelRepository.buscarPorId(id)
-                .orElseThrow(() -> new RuntimeException("Responsável não encontrado."));
+                .orElseThrow(() -> new NaoEncontradoException("Responsável não encontrado."));
 
         if (!responsavel.isVerificado()) {
             throw new RuntimeException("Responsável ainda não foi autorizado.");
@@ -265,7 +266,7 @@ public class UsuarioService {
     public OngModel consultarOng(UUID id) {
 
         OngModel ong = ongRepository.buscarPorId(id)
-                .orElseThrow(() -> new RuntimeException("ONG não encontrada."));
+                .orElseThrow(() -> new NaoEncontradoException("ONG não encontrada."));
 
         return ong;
     }

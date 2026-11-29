@@ -1,5 +1,6 @@
 package br.com.sigaaspatinhas.backend.Service;
 
+import br.com.sigaaspatinhas.backend.exception.NaoEncontradoException;
 import br.com.sigaaspatinhas.backend.Model.AnimalModel;
 import br.com.sigaaspatinhas.backend.Model.Porte;
 import br.com.sigaaspatinhas.backend.Model.ResponsavelModel;
@@ -119,7 +120,7 @@ public class BuscaAnimalService {
             UUID responsavelId
     ) {
         AnimalModel animal = animalRepository.buscarPorId(animalId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new NaoEncontradoException(
                         "Animal não encontrado."
                 ));
 
