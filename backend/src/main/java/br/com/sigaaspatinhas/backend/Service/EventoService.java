@@ -1,5 +1,6 @@
 package br.com.sigaaspatinhas.backend.Service;
 
+import br.com.sigaaspatinhas.backend.exception.NaoEncontradoException;
 import br.com.sigaaspatinhas.backend.Model.EventoModel;
 import br.com.sigaaspatinhas.backend.Model.OngModel;
 import br.com.sigaaspatinhas.backend.Model.Perfil;
@@ -152,7 +153,7 @@ public class EventoService {
     private UsuarioModel buscarUsuarioAtivo(UUID usuarioId) {
 
         UsuarioModel usuario = usuarioRepository.buscarPorId(usuarioId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new NaoEncontradoException(
                         "Usuário não encontrado."
                 ));
 
@@ -186,7 +187,7 @@ public class EventoService {
         }
 
         OngModel ong = ongRepository.buscarPorId(ongId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new NaoEncontradoException(
                         "ONG não encontrada."
                 ));
 
@@ -233,7 +234,7 @@ public class EventoService {
     private EventoModel buscarEvento(UUID eventoId) {
 
         return eventoRepository.buscarPorId(eventoId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new NaoEncontradoException(
                         "Evento não encontrado."
                 ));
     }

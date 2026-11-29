@@ -1,5 +1,6 @@
 package br.com.sigaaspatinhas.backend.Service;
 
+import br.com.sigaaspatinhas.backend.exception.NaoEncontradoException;
 import br.com.sigaaspatinhas.backend.Model.AnimalModel;
 import br.com.sigaaspatinhas.backend.Model.InteresseModel;
 import br.com.sigaaspatinhas.backend.Model.Perfil;
@@ -11,6 +12,7 @@ import br.com.sigaaspatinhas.backend.Repository.AnimalRepository;
 import br.com.sigaaspatinhas.backend.Repository.InteresseRepository;
 import br.com.sigaaspatinhas.backend.Repository.ResponsavelRepository;
 import br.com.sigaaspatinhas.backend.Repository.UsuarioRepository;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -71,7 +73,7 @@ public class AdocaoService {
         AnimalModel animal = buscarAnimal(animalId);
 
         UsuarioModel usuario = usuarioRepository.buscarPorId(usuarioId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new NaoEncontradoException(
                         "Usuário não encontrado."
                 ));
 
@@ -217,7 +219,7 @@ public class AdocaoService {
     public List<InteresseModel> listarMinhasSolicitacoes(UUID usuarioId) {
 
         UsuarioModel usuario = usuarioRepository.buscarPorId(usuarioId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new NaoEncontradoException(
                         "Usuário não encontrado."
                 ));
 
@@ -245,14 +247,14 @@ public class AdocaoService {
 
     private AnimalModel buscarAnimal(UUID animalId) {
         return animalRepository.buscarPorId(animalId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new NaoEncontradoException(
                         "Animal não encontrado."
                 ));
     }
 
     private InteresseModel buscarInteresse(UUID interesseId) {
         return interesseRepository.buscarPorId(interesseId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new NaoEncontradoException(
                         "Solicitação de adoção não encontrada."
                 ));
     }
@@ -277,7 +279,7 @@ public class AdocaoService {
 
         ResponsavelModel responsavel = responsavelRepository
                 .buscarPorId(responsavelId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new NaoEncontradoException(
                         "Responsável não encontrado."
                 ));
 
