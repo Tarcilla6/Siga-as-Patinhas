@@ -1,0 +1,272 @@
+package br.com.sigaaspatinhas.backend.Service;
+
+import br.com.sigaaspatinhas.backend.Model.UsuarioModel;
+import br.com.sigaaspatinhas.backend.Model.Perfil;
+import br.com.sigaaspatinhas.backend.Model.OngModel;
+import br.com.sigaaspatinhas.backend.Model.ResponsavelModel;
+
+import br.com.sigaaspatinhas.backend.Repository.UsuarioRepository;
+import br.com.sigaaspatinhas.backend.Repository.OngRepository;
+import br.com.sigaaspatinhas.backend.Repository.ResponsavelRepository;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.util.UUID;
+import java.util.regex.Pattern;
+
+@Service
+public class UsuarioService {
+
+    private final UsuarioRepository usuarioRepository;
+    private final OngRepository ongRepository;
+    private final ResponsavelRepository responsavelRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public UsuarioService(
+            UsuarioRepository usuarioRepository,
+            OngRepository ongRepository,
+            ResponsavelRepository responsavelRepository,
+            PasswordEncoder passwordEncoder) {
+
+        this.usuarioRepository = usuarioRepository;
+        this.ongRepository = ongRepository;
+        this.responsavelRepository = responsavelRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    // RN001, RN002, RN003, RN005, RN006 e RN008
+    public UsuarioModel cadastrar(
+            String nome,
+            String email,
+            String senha,
+            String confirmarSenha,
+            String cpf) {
+
+        if (nome == null || nome.isBlank()) {
+            throw new RuntimeException("O nome é obrigatório.");
+        }
+
+        if (email == null || email.isBlank()) {
+            throw new RuntimeException("O e-mail é obrigatório.");
+        }
+
+        if (senha == null || senha.isBlank()) {
+            throw new RuntimeException("A senha é obrigatória.");
+        }
+
+        if (confirmarSenha == null || confirmarSenha.isBlank()) {
+            throw new RuntimeException("Confirme sua senha.");
+        }
+
+        email = email.trim().toLowerCase();
+
+        if (!emailValido(email)) {
+            throw new RuntimeException("E-mail inválido.");
+        }
+
+        if (usuarioRepository.existePorEmail(email)) {
+            throw new RuntimeException("Este e-mail já está cadastrado.");
+        }
+
+        if (!senha.equals(confirmarSenha)) {
+            throw new RuntimeException("As senhas não coincidem.");
+        }
+
+        if (senha.length() < 8) {
+            throw new RuntimeException("A senha deve possuir pelo menos 8 caracteres.");
+        }
+
+        if (cpf != null && !cpf.isBlank()) {
+            cpf = cpf.replaceAll("[^0-9]", "");
+
+            if (!cpfValido(cpf)) {
+                throw new RuntimeException("CPF inválido.");
+            }
+        } else {
+            throw new RuntimeException("O CPF é obrigatório.");
+        }
+
+        UsuarioModel usuario = new UsuarioModel(
+                nome.trim(),
+                email,
+                passwordEncoder.encode(senha),
+                Perfil.CIDADAO
+        );
+
+        usuario.setCpf(cpf);
+
+        return usuarioRepository.salvar(usuario);
+    }
+
+    // RN003 - Validação do CPF
+    private boolean cpfValido(String cpf) {
+
+        if (cpf == null || !cpf.matches("\\d{11}")) {
+            return false;
+        }
+
+        if (cpf.matches("(\\d)\\1{10}")) {
+            return false;
+        }
+
+        int soma = 0;
+
+        for (int i = 0; i < 9; i++) {
+            soma += Character.getNumericValue(cpf.charAt(i)) * (10 - i);
+        }
+
+        int primeiroDigito = (soma * 10) % 11;
+
+        if (primeiroDigito == 10) {
+            primeiroDigito = 0;
+        }
+
+        if (primeiroDigito != Character.getNumericValue(cpf.charAt(9))) {
+            return false;
+        }
+
+        soma = 0;
+
+        for (int i = 0; i < 10; i++) {
+            soma += Character.getNumericValue(cpf.charAt(i)) * (11 - i);
+        }
+
+        int segundoDigito = (soma * 10) % 11;
+
+        if (segundoDigito == 10) {
+            segundoDigito = 0;
+        }
+
+        return segundoDigito == Character.getNumericValue(cpf.charAt(10));
+    }
+
+    // Validação básica do e-mail
+    private boolean emailValido(String email) {
+
+        return Pattern.matches(
+                "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$",
+                email
+        );
+    }
+
+    // RN009 - Atualização dos dados pessoais
+    public UsuarioModel atualizarDados(
+            UUID id,
+            String nome,
+            String email,
+            String telefone,
+            String cpf) {
+
+        UsuarioModel usuario = usuarioRepository.buscarPorId(id)
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+
+        if (nome == null || nome.isBlank()) {
+            throw new RuntimeException("O nome é obrigatório.");
+        }
+
+        if (email == null || email.isBlank()) {
+            throw new RuntimeException("O e-mail é obrigatório.");
+        }
+
+        email = email.trim().toLowerCase();
+
+        if (!emailValido(email)) {
+            throw new RuntimeException("E-mail inválido.");
+        }
+
+        UsuarioModel usuarioComEmail = usuarioRepository.buscarPorEmail(email)
+                .orElse(null);
+
+        if (usuarioComEmail != null && !usuarioComEmail.getId().equals(id)) {
+            throw new RuntimeException("Este e-mail já está em uso.");
+        }
+
+        if (cpf != null && !cpf.isBlank()) {
+
+            cpf = cpf.replaceAll("[^0-9]", "");
+
+            if (!cpfValido(cpf)) {
+                throw new RuntimeException("CPF inválido.");
+            }
+        }
+
+        usuario.setNome(nome.trim());
+        usuario.setEmail(email);
+        usuario.setTelefone(telefone);
+        usuario.setCpf(cpf);
+
+        return usuarioRepository.salvar(usuario);
+    }
+
+    // RN006 - Alteração protegida de senha
+    public UsuarioModel alterarSenha(
+            UUID id,
+            String senhaAtual,
+            String novaSenha,
+            String confirmarSenha) {
+
+        UsuarioModel usuario = usuarioRepository.buscarPorId(id)
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+
+        if (!passwordEncoder.matches(senhaAtual, usuario.getSenhaHash())) {
+            throw new RuntimeException("Senha atual incorreta.");
+        }
+
+        if (novaSenha == null || novaSenha.length() < 8) {
+            throw new RuntimeException("A nova senha deve possuir pelo menos 8 caracteres.");
+        }
+
+        if (!novaSenha.equals(confirmarSenha)) {
+            throw new RuntimeException("As senhas não coincidem.");
+        }
+
+        usuario.setSenhaHash(passwordEncoder.encode(novaSenha));
+
+        return usuarioRepository.salvar(usuario);
+    }
+
+    // RN007 - Verificação das credenciais para login
+    public UsuarioModel autenticar(String email, String senha) {
+
+        if (email == null || senha == null) {
+            throw new RuntimeException("Informe e-mail e senha.");
+        }
+
+        UsuarioModel usuario = usuarioRepository
+                .buscarPorEmail(email.trim().toLowerCase())
+                .orElseThrow(() -> new RuntimeException("Usuário ou senha inválidos."));
+
+        if (!usuario.isAtivo()) {
+            throw new RuntimeException("Esta conta está desativada.");
+        }
+
+        if (!passwordEncoder.matches(senha, usuario.getSenhaHash())) {
+            throw new RuntimeException("Usuário ou senha inválidos.");
+        }
+
+        return usuario;
+    }
+
+    // RN010 - Verificação de autorização de responsável
+    public ResponsavelModel verificarResponsavel(UUID id) {
+
+        ResponsavelModel responsavel = responsavelRepository.buscarPorId(id)
+                .orElseThrow(() -> new RuntimeException("Responsável não encontrado."));
+
+        if (!responsavel.isVerificado()) {
+            throw new RuntimeException("Responsável ainda não foi autorizado.");
+        }
+
+        return responsavel;
+    }
+
+    // RN010 - Consulta de autorização da ONG
+    public OngModel consultarOng(UUID id) {
+
+        OngModel ong = ongRepository.buscarPorId(id)
+                .orElseThrow(() -> new RuntimeException("ONG não encontrada."));
+
+        return ong;
+    }
+}

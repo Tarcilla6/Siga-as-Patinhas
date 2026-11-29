@@ -3,7 +3,8 @@ package br.com.sigaaspatinhas.backend.Model;
 import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-
+import org.hibernate.annotations.CreationTimestamp;
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Entity
@@ -48,6 +49,24 @@ public class AnimalModel{
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
     @JoinColumn(name = "responsavel_id")
     private  ResponsavelModel responsavel;
+
+    @CreationTimestamp
+    @Column(updatable = false)
+    private LocalDateTime dataCadastro;
+
+    public LocalDateTime getDataCadastro() {
+        return dataCadastro;
+    }
+
+    private boolean publicadoParaAdocao = false;
+
+    public boolean isPublicadoParaAdocao() {
+        return publicadoParaAdocao;
+    }
+
+    public void setPublicadoParaAdocao(boolean publicadoParaAdocao) {
+        this.publicadoParaAdocao = publicadoParaAdocao;
+    }
 
     public UUID getId() {
         return id;
