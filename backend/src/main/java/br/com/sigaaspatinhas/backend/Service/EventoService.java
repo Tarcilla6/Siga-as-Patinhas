@@ -153,7 +153,7 @@ public class EventoService {
     private UsuarioModel buscarUsuarioAtivo(UUID usuarioId) {
 
         UsuarioModel usuario = usuarioRepository.buscarPorId(usuarioId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new NaoEncontradoException(
                         "Usuário não encontrado."
                 ));
 

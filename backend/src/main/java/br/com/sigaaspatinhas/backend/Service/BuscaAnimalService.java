@@ -126,7 +126,7 @@ public class BuscaAnimalService {
 
         ResponsavelModel responsavel = responsavelRepository
                 .buscarPorId(responsavelId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new NaoEncontradoException(
                         "Responsável não encontrado."
                 ));
 
