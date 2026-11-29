@@ -96,7 +96,7 @@ public class AdocaoService {
         }
 
         if (mensagem == null || mensagem.isBlank()) {
-            throw new IllegalStateException(
+            throw new IllegalArgumentException(
                     "Preencha o formulário de interesse na adoção."
             );
         }
@@ -165,7 +165,7 @@ public class AdocaoService {
 
         if (resultado != StatusValidacao.APROVADA
                 && resultado != StatusValidacao.REJEITADA) {
-            throw new IllegalStateException(
+            throw new IllegalArgumentException(
                     "A avaliação deve ser APROVADA ou REJEITADA."
             );
         }
