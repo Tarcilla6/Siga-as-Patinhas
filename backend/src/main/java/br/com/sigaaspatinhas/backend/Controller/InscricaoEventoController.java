@@ -18,9 +18,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-// Rotas da inscrição em eventos ("Confirmar presença").
-// Sem @RequestMapping na classe porque as rotas usam dois prefixos:
-// /api/eventos/{eventoId}/... (o que o front já chama) e /api/inscricoes/...
 @RestController
 public class InscricaoEventoController {
 
@@ -30,7 +27,6 @@ public class InscricaoEventoController {
         this.inscricaoService = inscricaoService;
     }
 
-    // POST /api/eventos/{eventoId}/inscricao -> confirma presença no evento
     @PostMapping("/api/eventos/{eventoId}/inscricao")
     public ResponseEntity<InscricaoEventoResponse> inscrever(
             @PathVariable UUID eventoId,
@@ -40,7 +36,6 @@ public class InscricaoEventoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(InscricaoEventoResponse.de(inscricao));
     }
 
-    // GET /api/eventos/{eventoId}/inscricoes -> quem está inscrito no evento
     @GetMapping("/api/eventos/{eventoId}/inscricoes")
     public ResponseEntity<List<InscricaoEventoResponse>> listarDoEvento(@PathVariable UUID eventoId) {
         List<InscricaoEventoResponse> lista = inscricaoService.listarPorEvento(eventoId).stream()
@@ -49,14 +44,12 @@ public class InscricaoEventoController {
         return ResponseEntity.ok(lista);
     }
 
-    // GET /api/eventos/{eventoId}/vagas -> quantas vagas ainda restam
     @GetMapping("/api/eventos/{eventoId}/vagas")
     public ResponseEntity<Map<String, Integer>> vagasRestantes(@PathVariable UUID eventoId) {
         int vagas = inscricaoService.vagasRestantes(eventoId);
         return ResponseEntity.ok(Map.of("vagasRestantes", vagas));
     }
 
-    // GET /api/inscricoes?usuarioId=... -> eventos em que o usuário se inscreveu
     @GetMapping("/api/inscricoes")
     public ResponseEntity<List<InscricaoEventoResponse>> listarDoUsuario(@RequestParam UUID usuarioId) {
         List<InscricaoEventoResponse> lista = inscricaoService.listarPorUsuario(usuarioId).stream()
@@ -64,7 +57,7 @@ public class InscricaoEventoController {
                 .toList();
         return ResponseEntity.ok(lista);
     }
-    
+
     @DeleteMapping("/api/inscricoes/{id}")
     public ResponseEntity<Void> cancelar(
             @PathVariable UUID id,

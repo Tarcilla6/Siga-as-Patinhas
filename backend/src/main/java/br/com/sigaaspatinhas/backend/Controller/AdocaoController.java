@@ -30,7 +30,7 @@ public class AdocaoController {
         this.adocaoService = adocaoService;
     }
 
-    @PostMapping
+    @PostMapping("/interesse")
     public ResponseEntity<InteresseResponse> solicitar(@RequestBody InteresseRequest request) {
         InteresseModel interesse = adocaoService.solicitarAdocao(
                 request.animalId(),
