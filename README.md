@@ -699,15 +699,15 @@ A primeira versão dos repositories usava **Spring Data JPA** (`JpaRepository`).
 
 | Integrante | Área | Contribuições |
 |---|---|---|
-| Tarcilla Maria | 🎨 UX / Documentação | [Criação do repositório, teste de validação do frontend, analise das leis de nielsen] |
-| Bruna Francisca | 🎨 UX / Documentação | [Criação e premeira versão do README] |
+| Tarcilla Maria | 🎨 UX / Documentação | Criação do repositório, teste de validação do frontend, analise das leis de nielsen |
+| Bruna Francisca | 🎨 UX / Documentação | Criação e premeira versão do README |
 | Antônio Henrique | 🎨 UX / Documentação | [Detalhar tarefas realizadas] |
 | Luísa Geórgia | 💻 Frontend | [Detalhar tarefas realizadas] |
-| Mayara Eduarda | 💻 Frontend | [Desenvolveu todo o frontend, escolheu a task de tecnologias do frontend, design system, DTO de cidadão] |
+| Mayara Eduarda | 💻 Frontend | Desenvolveu todo o frontend, escolheu a task de tecnologias do frontend, design system, DTO de cidadão |
 | Maria Gabriella | 💻 Frontend | [Detalhar tarefas realizadas] |
-| Kamyla Vitória | ⚙️ Backend | [Criação e desenvolvimento de todos os service originais] |
+| Kamyla Vitória | ⚙️ Backend | Criação e desenvolvimento de todos os service originais |
 | Thamires Vitória | ⚙️ Backend | Estrutura inical do projeto, Primeiros models(Animal, interesse, favoritos e ENUM), Repositories (contratos, implementações Hibernate e em memória), configuração do Hibernate e revisão do README. |
-| Thais Vitória | ⚙️ Backend | [Models, NaoEncontradoException ajuste de exceções nos services, DTOS de interesse, favorito, inscrição, ONG, animal, ErroHandler, Controllers e dados iniciais para teste] |
+| Thais Vitória | ⚙️ Backend | Models, NaoEncontradoException ajuste de exceções nos services, DTOS de interesse, favorito, inscrição, ONG, animal, ErroHandler, Controllers e dados iniciais para teste |
 
 > 📌 Substituir os campos entre colchetes pelas classes, funcionalidades e entregas que cada integrante desenvolveu. Todos devem ter commits com a **própria conta do GitHub**.
 
