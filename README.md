@@ -584,7 +584,7 @@ npm install
 npm run dev
 ```
 
-> 📌 **[PREENCHER]:** informar os endereços e as portas locais do frontend e do backend (por padrão, o backend utiliza a porta `8080`).
+> 📌 **[PREENCHER]:** endereço frontend: `http://localhost:5173/`.
 
 ---
 
