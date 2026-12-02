@@ -584,7 +584,7 @@ npm install
 npm run dev
 ```
 
-> 📌 **[PREENCHER]:** endereço frontend: `http://localhost:5173/`.
+> 📌 **[ENDEREÇOS E PORTAS]:** endereço frontend: `http://localhost:5173/`.
 
 ---
 
