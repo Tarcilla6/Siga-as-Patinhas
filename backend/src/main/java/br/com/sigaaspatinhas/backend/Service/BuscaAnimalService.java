@@ -93,6 +93,7 @@ public class BuscaAnimalService {
                         animal.getStatus() == StatusAnimal.DISPONIVEL
                 )
                 .filter(AnimalModel::isVacinado)
+                .filter(AnimalModel::isPublicadoParaAdocao)
                 .toList();
     }
 
