@@ -6,6 +6,7 @@ import br.com.sigaaspatinhas.backend.Model.Perfil;
 import br.com.sigaaspatinhas.backend.Model.ResponsavelModel;
 import br.com.sigaaspatinhas.backend.Model.UsuarioModel;
 import br.com.sigaaspatinhas.backend.Repository.AnimalRepository;
+import br.com.sigaaspatinhas.backend.Repository.InteresseRepository;
 import br.com.sigaaspatinhas.backend.Repository.ResponsavelRepository;
 import org.springframework.stereotype.Service;
 
@@ -17,15 +18,37 @@ import java.util.UUID;
 @Service
 public class AnimalService {
 
-    private final AnimalRepository animalRepository;
+        private final AnimalRepository animalRepository;
     private final ResponsavelRepository responsavelRepository;
+    private final InteresseRepository interesseRepository;
 
     public AnimalService(
             AnimalRepository animalRepository,
-            ResponsavelRepository responsavelRepository
+            ResponsavelRepository responsavelRepository,
+            InteresseRepository interesseRepository
     ) {
         this.animalRepository = animalRepository;
         this.responsavelRepository = responsavelRepository;
+        this.interesseRepository = interesseRepository;
+    }
+    
+    // Consulta de um animal pelo ID (GET /api/animais/{id})
+    public AnimalModel buscarPorId(UUID animalId) {
+        return animalRepository.buscarPorId(animalId)
+                .orElseThrow(() -> new NaoEncontradoException(
+                        "Animal não encontrado."
+                ));
+    }
+    public void remover(UUID animalId) {
+        buscarPorId(animalId);
+
+        if (!interesseRepository.listarPorAnimal(animalId).isEmpty()) {
+            throw new IllegalStateException(
+                    "Este animal possui solicitações de adoção e não pode ser removido."
+            );
+        }
+
+        animalRepository.remover(animalId);
     }
 
     // RN012, RN013, RN014, RN015 e RN017
