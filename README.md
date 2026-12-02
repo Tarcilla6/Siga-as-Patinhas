@@ -700,7 +700,7 @@ A primeira versão dos repositories usava **Spring Data JPA** (`JpaRepository`).
 | Integrante | Área | Contribuições |
 |---|---|---|
 | Tarcilla Maria | 🎨 UX / Documentação | Criação do repositório, teste de validação do frontend, analise das leis de nielsen |
-| Bruna Francisca | 🎨 UX / Documentação | Criação e premeira versão do README |
+| Bruna Francisca | 🎨 UX / Documentação | Criação e primeira versão do README |
 | Antônio Henrique | 🎨 UX / Documentação | [Detalhar tarefas realizadas] |
 | Luísa Geórgia | 💻 Frontend | [Detalhar tarefas realizadas] |
 | Mayara Eduarda | 💻 Frontend | Desenvolveu todo o frontend, escolheu a task de tecnologias do frontend, design system, DTO de cidadão |
