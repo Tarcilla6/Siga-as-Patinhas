@@ -19,6 +19,10 @@ public class EventoRepositoryMemoria implements EventoRepository {
     @Override
     public EventoModel salvar(EventoModel evento) {
 
+        if (evento.getId() == null) {
+            evento.setId(UUID.randomUUID());
+        }
+
         Optional<EventoModel> eventoExistente =
                 buscarPorId(evento.getId());
 
@@ -59,7 +63,8 @@ public class EventoRepositoryMemoria implements EventoRepository {
     @Override
     public Optional<EventoModel> buscarPorId(UUID id) {
         return eventos.stream()
-                .filter(evento -> evento.getId().equals(id))
+                .filter(evento -> evento.getId() != null
+                        && evento.getId().equals(id))
                 .findFirst();
     }
 
@@ -79,6 +84,9 @@ public class EventoRepositoryMemoria implements EventoRepository {
 
     @Override
     public void remover(UUID id) {
-        eventos.removeIf(evento -> evento.getId().equals(id));
+        eventos.removeIf(evento ->
+                evento.getId() != null
+                        && evento.getId().equals(id)
+        );
     }
 }

@@ -41,4 +41,7 @@ public class FavoritoModel {
     public AnimalModel getAnimal() { return animal; }
     public LocalDateTime getCriadoEm() { return criadoEm; }
 
+    public void setId(UUID uuid) {
+
+    }
 }
