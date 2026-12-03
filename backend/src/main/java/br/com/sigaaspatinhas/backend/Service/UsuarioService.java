@@ -9,31 +9,69 @@ import br.com.sigaaspatinhas.backend.Model.ResponsavelModel;
 import br.com.sigaaspatinhas.backend.Repository.UsuarioRepository;
 import br.com.sigaaspatinhas.backend.Repository.OngRepository;
 import br.com.sigaaspatinhas.backend.Repository.ResponsavelRepository;
+import br.com.sigaaspatinhas.backend.Repository.InteresseRepository;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
 @Service
 public class UsuarioService {
 
-    private final UsuarioRepository usuarioRepository;
+        private final UsuarioRepository usuarioRepository;
     private final OngRepository ongRepository;
     private final ResponsavelRepository responsavelRepository;
+    private final InteresseRepository interesseRepository;
     private final PasswordEncoder passwordEncoder;
 
     public UsuarioService(
             UsuarioRepository usuarioRepository,
             OngRepository ongRepository,
             ResponsavelRepository responsavelRepository,
+            InteresseRepository interesseRepository,
             PasswordEncoder passwordEncoder) {
 
         this.usuarioRepository = usuarioRepository;
         this.ongRepository = ongRepository;
         this.responsavelRepository = responsavelRepository;
+        this.interesseRepository = interesseRepository;
         this.passwordEncoder = passwordEncoder;
+    }
+
+    public List<UsuarioModel> listar() {
+        return usuarioRepository.listarTodos();
+    }
+
+    public UsuarioModel buscarPorId(UUID id) {
+        return usuarioRepository.buscarPorId(id)
+                .orElseThrow(() -> new NaoEncontradoException(
+                        "Usuário não encontrado."
+                ));
+    }
+    
+    public void remover(UUID id) {
+        buscarPorId(id);
+
+        if (!interesseRepository.listarPorUsuario(id).isEmpty()) {
+            throw new IllegalStateException(
+                    "Este usuário possui solicitações de adoção e não pode ser removido."
+            );
+        }
+
+        boolean ehResponsavel = responsavelRepository.listarTodos().stream()
+                .anyMatch(r -> r.getUsuario() != null
+                        && r.getUsuario().getId().equals(id));
+
+        if (ehResponsavel) {
+            throw new IllegalStateException(
+                    "Este usuário é responsável por animais e não pode ser removido."
+            );
+        }
+
+        usuarioRepository.remover(id);
     }
 
     // RN001, RN002, RN003, RN005, RN006 e RN008
