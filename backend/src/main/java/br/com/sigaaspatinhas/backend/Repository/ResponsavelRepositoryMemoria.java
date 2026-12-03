@@ -31,25 +31,57 @@ public class ResponsavelRepositoryMemoria implements ResponsavelRepository {
     }
 
     @Override
+    public ResponsavelModel atualizar(ResponsavelModel responsavel) {
+
+        if (responsavel == null || responsavel.getId() == null) {
+            throw new IllegalArgumentException(
+                    "O responsável e seu ID devem ser informados para atualização."
+            );
+        }
+
+        Optional<ResponsavelModel> responsavelExistente =
+                buscarPorId(responsavel.getId());
+
+        if (responsavelExistente.isEmpty()) {
+            throw new IllegalStateException(
+                    "Não é possível atualizar: responsável não encontrado."
+            );
+        }
+
+        int indice = responsaveis.indexOf(responsavelExistente.get());
+
+        responsaveis.set(indice, responsavel);
+
+        return responsavel;
+    }
+
+    @Override
     public List<ResponsavelModel> listarTodos() {
         return new ArrayList<>(responsaveis);
     }
 
     @Override
     public Optional<ResponsavelModel> buscarPorId(UUID id) {
-        return responsaveis.stream().filter(responsavel -> responsavel.getId() != null
-                        && responsavel.getId().equals(id)).findFirst();
+        return responsaveis.stream()
+                .filter(responsavel -> responsavel.getId() != null
+                        && responsavel.getId().equals(id))
+                .findFirst();
     }
 
     @Override
     public List<ResponsavelModel> buscarPorNome(String nome) {
-        return responsaveis.stream().filter(responsavel -> responsavel.getNome() != null
-                                             && responsavel.getNome().toLowerCase().contains(nome.toLowerCase())).toList();
+        return responsaveis.stream()
+                .filter(responsavel -> responsavel.getNome() != null
+                        && responsavel.getNome().toLowerCase()
+                        .contains(nome.toLowerCase()))
+                .toList();
     }
 
     @Override
     public void remover(UUID id) {
-        responsaveis.removeIf(responsavel -> responsavel.getId() != null
-                               && responsavel.getId().equals(id));
+        responsaveis.removeIf(responsavel ->
+                responsavel.getId() != null
+                        && responsavel.getId().equals(id)
+        );
     }
 }

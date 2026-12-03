@@ -1,3 +1,4 @@
+
 package br.com.sigaaspatinhas.backend.Repository;
 
 import br.com.sigaaspatinhas.backend.Model.ResponsavelModel;
@@ -27,13 +28,52 @@ public class ResponsavelRepositoryHibernate implements ResponsavelRepository {
             Transaction transacao = sessao.beginTransaction();
             try {
                 ResponsavelModel salvo = responsavel;
+
                 if (responsavel.getId() == null) {
                     sessao.persist(responsavel);
                 } else {
                     salvo = sessao.merge(responsavel);
                 }
+
                 transacao.commit();
                 return salvo;
+
+            } catch (RuntimeException erro) {
+                transacao.rollback();
+                throw erro;
+            }
+        }
+    }
+
+    @Override
+    public ResponsavelModel atualizar(ResponsavelModel responsavel) {
+
+        if (responsavel == null || responsavel.getId() == null) {
+            throw new IllegalArgumentException(
+                    "O responsável e seu ID devem ser informados para atualização."
+            );
+        }
+
+        try (Session sessao = sessionFactory.openSession()) {
+            Transaction transacao = sessao.beginTransaction();
+
+            try {
+                ResponsavelModel responsavelExistente =
+                        sessao.find(ResponsavelModel.class, responsavel.getId());
+
+                if (responsavelExistente == null) {
+                    throw new IllegalStateException(
+                            "Não é possível atualizar: responsável não encontrado."
+                    );
+                }
+
+                ResponsavelModel responsavelAtualizado =
+                        sessao.merge(responsavel);
+
+                transacao.commit();
+
+                return responsavelAtualizado;
+
             } catch (RuntimeException erro) {
                 transacao.rollback();
                 throw erro;
@@ -44,14 +84,19 @@ public class ResponsavelRepositoryHibernate implements ResponsavelRepository {
     @Override
     public Optional<ResponsavelModel> buscarPorId(UUID id) {
         try (Session sessao = sessionFactory.openSession()) {
-            return Optional.ofNullable(sessao.find(ResponsavelModel.class, id));
+            return Optional.ofNullable(
+                    sessao.find(ResponsavelModel.class, id)
+            );
         }
     }
 
     @Override
     public List<ResponsavelModel> listarTodos() {
         try (Session sessao = sessionFactory.openSession()) {
-            return sessao.createQuery("from ResponsavelModel", ResponsavelModel.class).list();
+            return sessao.createQuery(
+                    "from ResponsavelModel",
+                    ResponsavelModel.class
+            ).list();
         }
     }
 
@@ -60,7 +105,8 @@ public class ResponsavelRepositoryHibernate implements ResponsavelRepository {
         try (Session sessao = sessionFactory.openSession()) {
             return sessao.createQuery(
                             "from ResponsavelModel r where lower(r.nome) like lower(:nome)",
-                            ResponsavelModel.class)
+                            ResponsavelModel.class
+                    )
                     .setParameter("nome", "%" + nome + "%")
                     .list();
         }
@@ -70,12 +116,17 @@ public class ResponsavelRepositoryHibernate implements ResponsavelRepository {
     public void remover(UUID id) {
         try (Session sessao = sessionFactory.openSession()) {
             Transaction transacao = sessao.beginTransaction();
+
             try {
-                ResponsavelModel responsavel = sessao.find(ResponsavelModel.class, id);
+                ResponsavelModel responsavel =
+                        sessao.find(ResponsavelModel.class, id);
+
                 if (responsavel != null) {
                     sessao.remove(responsavel);
                 }
+
                 transacao.commit();
+
             } catch (RuntimeException erro) {
                 transacao.rollback();
                 throw erro;

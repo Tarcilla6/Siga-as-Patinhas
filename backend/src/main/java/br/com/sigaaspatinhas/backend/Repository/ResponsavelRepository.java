@@ -11,6 +11,8 @@ public interface ResponsavelRepository {
 
     ResponsavelModel salvar(ResponsavelModel responsavel);
 
+    ResponsavelModel atualizar(ResponsavelModel responsavel);
+
     List<ResponsavelModel> listarTodos();
 
     Optional<ResponsavelModel> buscarPorId(UUID id);
