@@ -25,14 +25,52 @@ public class AnimalRepositoryHibernate implements AnimalRepository {
     public AnimalModel salvar(AnimalModel animal) {
         try (Session sessao = sessionFactory.openSession()) {
             Transaction transacao = sessao.beginTransaction();
+
             try {
                 if (animal.getId() == null) {
-                    sessao.persist(animal);          // INSERT
+                    sessao.persist(animal);
                 } else {
-                    animal = sessao.merge(animal);   // UPDATE
+                    animal = sessao.merge(animal);
                 }
+
                 transacao.commit();
                 return animal;
+
+            } catch (RuntimeException erro) {
+                transacao.rollback();
+                throw erro;
+            }
+        }
+    }
+
+    @Override
+    public AnimalModel atualizar(AnimalModel animal) {
+
+        if (animal == null || animal.getId() == null) {
+            throw new IllegalArgumentException(
+                    "O animal e seu ID devem ser informados para atualização."
+            );
+        }
+
+        try (Session sessao = sessionFactory.openSession()) {
+            Transaction transacao = sessao.beginTransaction();
+
+            try {
+                AnimalModel animalExistente =
+                        sessao.find(AnimalModel.class, animal.getId());
+
+                if (animalExistente == null) {
+                    throw new IllegalStateException(
+                            "Não é possível atualizar: animal não encontrado."
+                    );
+                }
+
+                AnimalModel animalAtualizado = sessao.merge(animal);
+
+                transacao.commit();
+
+                return animalAtualizado;
+
             } catch (RuntimeException erro) {
                 transacao.rollback();
                 throw erro;
@@ -43,14 +81,19 @@ public class AnimalRepositoryHibernate implements AnimalRepository {
     @Override
     public Optional<AnimalModel> buscarPorId(UUID id) {
         try (Session sessao = sessionFactory.openSession()) {
-            return Optional.ofNullable(sessao.find(AnimalModel.class, id));
+            return Optional.ofNullable(
+                    sessao.find(AnimalModel.class, id)
+            );
         }
     }
 
     @Override
     public List<AnimalModel> listarTodos() {
         try (Session sessao = sessionFactory.openSession()) {
-            return sessao.createQuery("from AnimalModel", AnimalModel.class).list();
+            return sessao.createQuery(
+                    "from AnimalModel",
+                    AnimalModel.class
+            ).list();
         }
     }
 
@@ -58,12 +101,16 @@ public class AnimalRepositoryHibernate implements AnimalRepository {
     public void remover(UUID id) {
         try (Session sessao = sessionFactory.openSession()) {
             Transaction transacao = sessao.beginTransaction();
+
             try {
                 AnimalModel animal = sessao.find(AnimalModel.class, id);
+
                 if (animal != null) {
-                    sessao.remove(animal);           // DELETE
+                    sessao.remove(animal);
                 }
+
                 transacao.commit();
+
             } catch (RuntimeException erro) {
                 transacao.rollback();
                 throw erro;

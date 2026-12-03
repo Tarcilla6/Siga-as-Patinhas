@@ -42,6 +42,42 @@ public class EventoRepositoryHibernate implements EventoRepository {
     }
 
     @Override
+    public EventoModel atualizar(EventoModel evento) {
+
+        if (evento == null || evento.getId() == null) {
+            throw new IllegalArgumentException(
+                    "O evento e seu ID devem ser informados para atualização."
+            );
+        }
+
+        try (Session sessao = sessionFactory.openSession()) {
+            Transaction transacao = sessao.beginTransaction();
+
+            try {
+                EventoModel eventoExistente =
+                        sessao.find(EventoModel.class, evento.getId());
+
+                if (eventoExistente == null) {
+                    throw new IllegalStateException(
+                            "Não é possível atualizar: evento não encontrado."
+                    );
+                }
+
+                EventoModel eventoAtualizado = sessao.merge(evento);
+
+                transacao.commit();
+
+                return eventoAtualizado;
+
+            } catch (RuntimeException erro) {
+                transacao.rollback();
+                throw erro;
+            }
+        }
+    }
+
+
+    @Override
     public Optional<EventoModel> buscarPorId(UUID id) {
         try (Session sessao = sessionFactory.openSession()) {
             return Optional.ofNullable(sessao.find(EventoModel.class, id));

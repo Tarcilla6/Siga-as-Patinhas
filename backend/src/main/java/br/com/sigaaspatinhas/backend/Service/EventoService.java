@@ -113,7 +113,7 @@ public class EventoService {
         evento.setDestaque(destaque);
         evento.setImagemUrl(imagemUrl);
 
-        return eventoRepository.salvar(evento);
+        return eventoRepository.atualizar(evento);
     }
 
     // RN055: exclusão de eventos
