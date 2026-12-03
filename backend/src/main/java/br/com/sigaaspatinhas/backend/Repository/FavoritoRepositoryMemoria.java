@@ -17,6 +17,10 @@ public class FavoritoRepositoryMemoria implements FavoritoRepository {
     @Override
     public FavoritoModel salvar(FavoritoModel favorito) {
 
+        if (favorito.getId() == null) {
+            favorito.setId(UUID.randomUUID());
+        }
+
         if (favorito.getId() != null) {
             favoritos.removeIf(f -> f.getId() != null
                     && f.getId().equals(favorito.getId()));
