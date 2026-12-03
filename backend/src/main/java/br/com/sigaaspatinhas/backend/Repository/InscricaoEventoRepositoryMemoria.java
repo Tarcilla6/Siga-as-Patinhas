@@ -18,6 +18,10 @@ public class InscricaoEventoRepositoryMemoria implements InscricaoEventoReposito
     @Override
     public InscricaoEventoModel salvar(InscricaoEventoModel inscricao) {
 
+        if (inscricao.getId() == null) {
+            inscricao.setId(UUID.randomUUID());
+        }
+
         if (inscricao.getId() != null) {
             Optional<InscricaoEventoModel> inscricaoExistente =
                     buscarPorId(inscricao.getId());

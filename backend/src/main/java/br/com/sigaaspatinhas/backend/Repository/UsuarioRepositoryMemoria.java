@@ -18,6 +18,10 @@ public class UsuarioRepositoryMemoria implements UsuarioRepository{
     @Override
     public UsuarioModel salvar(UsuarioModel usuario) {
 
+        if (usuario.getId() == null) {
+            usuario.setId(UUID.randomUUID());
+        }
+
         if (usuario.getId() != null){
             Optional<UsuarioModel> usuarioExiste = buscarPorId(usuario.getId());
 

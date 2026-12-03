@@ -18,6 +18,10 @@ public class OngRepositoryMemoria implements OngRepository {
     @Override
     public OngModel salvar(OngModel ong) {
 
+        if (ong.getId() == null) {
+            ong.setId(UUID.randomUUID());
+        }
+
         if (ong.getId() != null) {
             Optional<OngModel> ongExistente = buscarPorId(ong.getId());
 
