@@ -42,6 +42,34 @@ public class OngRepositoryHibernate implements OngRepository {
     }
 
     @Override
+    public OngModel atualizar(OngModel ong) {
+        if (ong == null || ong.getId() == null){
+            throw new IllegalArgumentException("A ong e o id devem ser informado para ser atualizado");
+        }
+
+        try (Session sessao = sessionFactory.openSession()){
+            Transaction transacao = sessao.beginTransaction();
+
+            try {
+                OngModel ongExistente = sessao.find(OngModel.class, ong.getId());
+
+                if (ongExistente == null){
+                    throw new IllegalStateException("Não é possivel atualizar: ONG não encontrada");
+                }
+
+                OngModel ongAtualizada = sessao.merge(ong);
+
+                transacao.commit();
+
+                return ongAtualizada;
+            } catch (Exception erro) {
+               transacao.rollback();
+               throw erro;
+            }
+        }
+    }
+
+    @Override
     public Optional<OngModel> buscarPorId(UUID id) {
         try (Session sessao = sessionFactory.openSession()) {
             return Optional.ofNullable(sessao.find(OngModel.class, id));

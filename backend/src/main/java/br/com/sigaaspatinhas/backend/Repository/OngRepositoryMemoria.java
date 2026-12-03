@@ -32,6 +32,30 @@ public class OngRepositoryMemoria implements OngRepository {
     }
 
     @Override
+    public OngModel atualizar(OngModel ong) {
+
+        if (ong == null || ong.getId() == null) {
+            throw new IllegalArgumentException(
+                    "A ONG e seu ID devem ser informados para atualização."
+            );
+        }
+
+        Optional<OngModel> ongExistente = buscarPorId(ong.getId());
+
+        if (ongExistente.isEmpty()) {
+            throw new IllegalStateException(
+                    "Não é possível atualizar: ONG não encontrada."
+            );
+        }
+
+        int indice = ongs.indexOf(ongExistente.get());
+
+        ongs.set(indice, ong);
+
+        return ong;
+    }
+
+    @Override
     public List<OngModel> listarTudo() {
         return new ArrayList<>(ongs);
     }

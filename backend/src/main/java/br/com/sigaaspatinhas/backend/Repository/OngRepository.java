@@ -11,6 +11,8 @@ public interface OngRepository {
 
     OngModel salvar(OngModel ong);
 
+    OngModel atualizar(OngModel ong);
+
     List<OngModel> listarTudo();
 
     Optional<OngModel> buscarPorId(UUID id);

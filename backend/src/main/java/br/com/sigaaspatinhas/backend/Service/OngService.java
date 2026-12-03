@@ -97,7 +97,7 @@ public class OngService {
 
         ong.setStatusValidacao(resultado);
 
-        return ongRepository.salvar(ong);
+        return ongRepository.atualizar(ong);
     }
 
     private void validarCamposObrigatorios(OngModel ong) {
