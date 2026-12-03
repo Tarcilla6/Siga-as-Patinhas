@@ -11,6 +11,8 @@ public interface InteresseRepository {
 
     InteresseModel salvar(InteresseModel interesse);
 
+    InteresseModel atualizar(InteresseModel interesse);
+
     Optional<InteresseModel> buscarPorId(UUID id);
 
     boolean existe(UUID usuarioId, UUID animalId);

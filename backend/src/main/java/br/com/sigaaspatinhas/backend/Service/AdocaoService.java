@@ -183,7 +183,7 @@ public class AdocaoService {
 
         animalRepository.atualizar(animal);
 
-        return interesseRepository.salvar(interesse);
+        return interesseRepository.atualizar(interesse);
     }
 
     // RN036: responsável pode atualizar o estado de adoção

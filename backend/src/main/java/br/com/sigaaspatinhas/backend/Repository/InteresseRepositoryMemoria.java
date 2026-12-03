@@ -33,6 +33,31 @@ public class InteresseRepositoryMemoria implements InteresseRepository {
     }
 
     @Override
+    public InteresseModel atualizar(InteresseModel interesse) {
+
+        if (interesse == null || interesse.getId() == null) {
+            throw new IllegalArgumentException(
+                    "O interesse e seu ID devem ser informados para atualização."
+            );
+        }
+
+        Optional<InteresseModel> interesseExistente =
+                buscarPorId(interesse.getId());
+
+        if (interesseExistente.isEmpty()) {
+            throw new IllegalStateException(
+                    "Não é possível atualizar: interesse não encontrado."
+            );
+        }
+
+        int indice = interesses.indexOf(interesseExistente.get());
+
+        interesses.set(indice, interesse);
+
+        return interesse;
+    }
+
+    @Override
     public Optional<InteresseModel> buscarPorId(UUID id) {
         return interesses.stream()
                 .filter(interesse -> interesse.getId() != null

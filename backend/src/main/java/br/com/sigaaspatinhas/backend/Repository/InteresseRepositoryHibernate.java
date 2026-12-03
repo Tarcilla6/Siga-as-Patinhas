@@ -42,6 +42,41 @@ public class InteresseRepositoryHibernate implements InteresseRepository {
     }
 
     @Override
+    public InteresseModel atualizar(InteresseModel interesse) {
+
+        if (interesse == null || interesse.getId() == null) {
+            throw new IllegalArgumentException(
+                    "O interesse e seu ID devem ser informados para atualização."
+            );
+        }
+
+        try (Session sessao = sessionFactory.openSession()) {
+            Transaction transacao = sessao.beginTransaction();
+
+            try {
+                InteresseModel interesseExistente =
+                        sessao.find(InteresseModel.class, interesse.getId());
+
+                if (interesseExistente == null) {
+                    throw new IllegalStateException(
+                            "Não é possível atualizar: interesse não encontrado."
+                    );
+                }
+
+                InteresseModel interesseAtualizado = sessao.merge(interesse);
+
+                transacao.commit();
+
+                return interesseAtualizado;
+
+            } catch (RuntimeException erro) {
+                transacao.rollback();
+                throw erro;
+            }
+        }
+    }
+
+    @Override
     public Optional<InteresseModel> buscarPorId(UUID id) {
         try (Session sessao = sessionFactory.openSession()) {
             return Optional.ofNullable(sessao.find(InteresseModel.class, id));
