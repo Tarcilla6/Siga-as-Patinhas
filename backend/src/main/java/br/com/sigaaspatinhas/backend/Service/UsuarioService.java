@@ -235,7 +235,7 @@ public class UsuarioService {
         usuario.setTelefone(telefone);
         usuario.setCpf(cpf);
 
-        return usuarioRepository.salvar(usuario);
+        return usuarioRepository.atualizar(usuario);
     }
 
     // RN006 - Alteração protegida de senha
@@ -262,7 +262,7 @@ public class UsuarioService {
 
         usuario.setSenhaHash(passwordEncoder.encode(novaSenha));
 
-        return usuarioRepository.salvar(usuario);
+        return usuarioRepository.atualizar(usuario);
     }
 
     // RN007 - Verificação das credenciais para login

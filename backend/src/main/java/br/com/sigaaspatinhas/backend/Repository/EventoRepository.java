@@ -10,6 +10,8 @@ public interface EventoRepository {
 
     EventoModel salvar(EventoModel evento);
 
+    EventoModel atualizar(EventoModel evento);
+
     Optional<EventoModel> buscarPorId(UUID id);
 
     List<EventoModel> listarTodos();

@@ -31,6 +31,25 @@ public class UsuarioRepositoryMemoria implements UsuarioRepository{
     }
 
     @Override
+    public UsuarioModel atualizar(UsuarioModel usuario) {
+        if (usuario == null || usuario.getId() == null){
+            throw new IllegalStateException("O usuário e o id devem ser informado para serem atualizados");
+        }
+
+        Optional<UsuarioModel> usuarioExistente = buscarPorId(usuario.getId());
+
+        if (usuarioExistente.isEmpty()){
+            throw new IllegalStateException("Não é possivel atualizar: usuário não encontrado");
+        }
+
+        int indice = usuarios.indexOf(usuarioExistente.get());
+
+        usuarios.set(indice, usuario);
+
+        return usuario;
+    }
+
+    @Override
     public List<UsuarioModel> listarTodos() {
         return new ArrayList<>(usuarios);
     }

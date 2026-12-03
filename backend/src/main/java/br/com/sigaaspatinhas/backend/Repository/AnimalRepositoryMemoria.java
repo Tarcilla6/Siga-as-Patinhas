@@ -1,3 +1,4 @@
+
 package br.com.sigaaspatinhas.backend.Repository;
 
 import br.com.sigaaspatinhas.backend.Model.AnimalModel;
@@ -15,15 +16,37 @@ import java.util.UUID;
 @Profile("memoria")
 public class AnimalRepositoryMemoria implements AnimalRepository {
 
-    // Agora a chave do Map é UUID (antes era Long)
     private final Map<UUID, AnimalModel> dados = new HashMap<>();
 
     @Override
     public AnimalModel salvar(AnimalModel animal) {
+
         if (animal.getId() == null) {
-            animal.setId(UUID.randomUUID());   // simula o que o Hibernate faria
+            animal.setId(UUID.randomUUID());
         }
+
         dados.put(animal.getId(), animal);
+
+        return animal;
+    }
+
+    @Override
+    public AnimalModel atualizar(AnimalModel animal) {
+
+        if (animal == null || animal.getId() == null) {
+            throw new IllegalArgumentException(
+                    "O animal e seu ID devem ser informados para atualização."
+            );
+        }
+
+        if (!dados.containsKey(animal.getId())) {
+            throw new IllegalStateException(
+                    "Não é possível atualizar: animal não encontrado."
+            );
+        }
+
+        dados.put(animal.getId(), animal);
+
         return animal;
     }
 
@@ -41,6 +64,4 @@ public class AnimalRepositoryMemoria implements AnimalRepository {
     public void remover(UUID id) {
         dados.remove(id);
     }
-
-
 }

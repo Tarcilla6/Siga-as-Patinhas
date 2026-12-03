@@ -61,7 +61,7 @@ public class AdocaoService {
         animal.setStatus(StatusAnimal.DISPONIVEL);
         animal.setPublicadoParaAdocao(true);
 
-        return animalRepository.salvar(animal);
+        return animalRepository.atualizar(animal);
     }
 
     // RN032 e RN037
@@ -140,7 +140,7 @@ public class AdocaoService {
 
         animal.setStatus(StatusAnimal.EM_PROCESSO);
 
-        return animalRepository.salvar(animal);
+        return animalRepository.atualizar(animal);
     }
 
     // RN034 e RN035: aprova ou rejeita a solicitação
@@ -181,7 +181,7 @@ public class AdocaoService {
             animal.setPublicadoParaAdocao(true);
         }
 
-        animalRepository.salvar(animal);
+        animalRepository.atualizar(animal);
 
         return interesseRepository.salvar(interesse);
     }
@@ -212,7 +212,7 @@ public class AdocaoService {
         animal.setStatus(StatusAnimal.DISPONIVEL);
         animal.setPublicadoParaAdocao(true);
 
-        return animalRepository.salvar(animal);
+        return animalRepository.atualizar(animal);
     }
 
     // RN038: o interessado consulta somente as próprias solicitações

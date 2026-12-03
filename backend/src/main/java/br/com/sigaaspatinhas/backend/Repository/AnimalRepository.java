@@ -9,6 +9,8 @@ public interface AnimalRepository {
 
     AnimalModel salvar(AnimalModel animal);
 
+    AnimalModel atualizar(AnimalModel animal);
+
     Optional<AnimalModel> buscarPorId(UUID id);
 
     List<AnimalModel> listarTodos();

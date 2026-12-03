@@ -42,6 +42,34 @@ public class UsuarioRepositoryHibernate implements UsuarioRepository {
     }
 
     @Override
+    public UsuarioModel atualizar(UsuarioModel usuario) {
+        if (usuario == null || usuario.getId() == null){
+            throw new IllegalArgumentException("O usuário e seu id devem ser informado para a atualização");
+        }
+
+        try (Session sessao = sessionFactory.openSession()){
+            Transaction transacao = sessao.beginTransaction();
+
+            try {
+                UsuarioModel usuarioExistente = sessao.find(UsuarioModel.class, usuario.getId());
+
+                if (usuarioExistente == null){
+                    throw new IllegalStateException("Não é possivel atualizar: Usuário não encontrado.");
+                }
+
+                UsuarioModel usuarioAtualizado = sessao.merge(usuario);
+
+                transacao.commit();
+
+                return usuarioAtualizado;
+            } catch (RuntimeException erro){
+                transacao.rollback();
+                throw erro;
+            }
+        }
+    }
+
+    @Override
     public Optional<UsuarioModel> buscarPorId(UUID id) {
         try (Session sessao = sessionFactory.openSession()) {
             return Optional.ofNullable(sessao.find(UsuarioModel.class, id));

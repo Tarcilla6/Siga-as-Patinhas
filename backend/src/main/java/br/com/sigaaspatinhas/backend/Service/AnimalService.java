@@ -103,7 +103,7 @@ public class AnimalService {
                 "Informações atualizadas por " + responsavel.getNome()
         );
 
-        return animalRepository.salvar(animal);
+        return animalRepository.atualizar(animal);
     }
 
     // RN020: atualização manual da localização
@@ -135,7 +135,7 @@ public class AnimalService {
                         + " por " + responsavel.getNome()
         );
 
-        return animalRepository.salvar(animal);
+        return animalRepository.atualizar(animal);
     }
 
     // RN018 e RN019
