@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PatchMapping;
 
 import java.util.List;
 import java.util.UUID;
@@ -75,6 +76,19 @@ public class AnimalController {
                 request.responsavelId()
         );
         return ResponseEntity.status(HttpStatus.CREATED).body(AnimalPerfilResponse.de(animal));
+    }
+
+    @PatchMapping("/{id}/publicar")
+    public ResponseEntity<AnimalPerfilResponse> publicar(
+            @PathVariable UUID id,
+            @RequestParam UUID responsavelId
+    ) {
+        AnimalModel animal = animalService.publicarParaAdocao(
+                id,
+                responsavelId
+        );
+
+        return ResponseEntity.ok(AnimalPerfilResponse.de(animal));
     }
 
     @DeleteMapping("/{id}")

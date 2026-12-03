@@ -106,6 +106,25 @@ public class AnimalService {
         return animalRepository.atualizar(animal);
     }
 
+    public AnimalModel publicarParaAdocao(
+            UUID animalId,
+            UUID responsavelId
+    ) {
+        ResponsavelModel responsavel =
+                buscarResponsavelAutorizado(responsavelId);
+
+        AnimalModel animal = animalRepository.buscarPorId(animalId)
+                .orElseThrow(() -> new NaoEncontradoException(
+                        "Animal não encontrado."
+                ));
+
+        validarResponsavelDoAnimal(animal, responsavel);
+
+        animal.setPublicadoParaAdocao(true);
+
+        return animalRepository.atualizar(animal);
+    }
+
     // RN020: atualização manual da localização
     public AnimalModel atualizarLocalizacao(
             UUID animalId,
