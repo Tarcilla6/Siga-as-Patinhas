@@ -107,16 +107,16 @@ Desenvolver uma plataforma que facilite o **registro, a identificação e o acom
 
 | Funcionalidade | Descrição | Status |
 |---|---|:-:|
-| 🔐 **Cadastro de usuários** | Registra usuários e seus respectivos perfis. | [✅] |
-| 🏷️ **Cadastro de ONGs** | Registra instituições responsáveis pela proteção animal. | [✅] |
-| 🐕 **Cadastro de animais** | Armazena identificação, características e condições dos animais. | [✅] |
-| 🔎 **Consulta de animais disponíveis** | Lista animais filtrando pelo status (consulta com filtro). | [🔜] |
-| 📋 **Gerenciamento de animais** | Organiza os animais vinculados às ONGs e responsáveis. | [🔜] |
-| ⭐ **Favoritos** | Permite que usuários salvem animais para consultá-los depois. | [✅] |
-| 💛 **Interesse em adoção** | Registra e acompanha o interesse de usuários em animais. | [✅] |
-| 📅 **Eventos** | Cadastra e divulga eventos de proteção animal. | [✅] |
-| 📝 **Inscrição em eventos** | Registra a participação dos usuários nos eventos. | [✅] |
-| 💉 **Histórico de cuidados** | Acompanha informações sobre os cuidados dos animais. | [🔜] |
+| 🔐 **Cadastro de usuários** | Registra usuários e seus respectivos perfis. |✅|
+| 🏷️ **Cadastro de ONGs** | Registra instituições responsáveis pela proteção animal. |✅|
+| 🐕 **Cadastro de animais** | Armazena identificação, características e condições dos animais. |✅|
+| 🔎 **Consulta de animais disponíveis** | Lista animais filtrando pelo status (consulta com filtro). |✅|
+| 📋 **Gerenciamento de animais** | Organiza os animais vinculados às ONGs e responsáveis. |✅|
+| ⭐ **Favoritos** | Permite que usuários salvem animais para consultá-los depois. |✅|
+| 💛 **Interesse em adoção** | Registra e acompanha o interesse de usuários em animais. |✅|
+| 📅 **Eventos** | Consulta e divulga eventos de proteção animal. |✅|
+| 📝 **Inscrição em eventos** | Registra a participação dos usuários nos eventos. |✅|
+| 💉 **Histórico de cuidados** | Acompanha informações sobre os cuidados dos animais. |🔜|
 
 
 ---
@@ -141,15 +141,25 @@ Condições estruturais definidas na modelagem do sistema.
 
 Regras implementadas nos Services, que impedem operações inválidas. A API deve responder com erro (e não com sucesso) quando uma regra for violada.
 
-| # | Regra | Onde está implementada |
-|:-:|---|---|
-| 1 | [Um animal que não está `DISPONIVEL` não pode receber novo interesse.] | [Classe / método] |
-| 2 | [O mesmo usuário não pode demonstrar interesse duas vezes no mesmo animal.] | [Classe / método] |
-| 3 | [Ao aprovar um interesse, o animal passa para `EM_PROCESSO`.] | [Classe / método] |
-| 4 | [Um interesse já recusado não pode ser aprovado.] | [Classe / método] |
-| 5 | [Dois usuários não podem ter o mesmo e-mail.] | [Classe / método] |
+| # | Regra | Onde está implementada | Resposta |
+|:-:|---|---|:-:|
+| 1 | Só animais vacinados podem ser publicados para adoção. | `AdocaoService.publicarParaAdocao` | 409 |
+| 2 | Só cidadãos ativos podem solicitar adoção. | `AdocaoService.solicitarAdocao` | 409 |
+| 3 | Só animais `DISPONIVEL` e publicados podem receber solicitação de adoção. | `AdocaoService.solicitarAdocao` | 409 |
+| 4 | O mesmo usuário não pode solicitar a adoção do mesmo animal duas vezes. | `AdocaoService.solicitarAdocao` | 409 |
+| 5 | Ao iniciar a triagem, o animal passa de `DISPONIVEL` para `EM_PROCESSO` (alteração gravada no banco). | `AdocaoService.iniciarTriagem` | — |
+| 6 | Só é possível avaliar uma solicitação com o animal `EM_PROCESSO`; se aprovada, o animal passa para `ADOTADO` e sai da vitrine; se rejeitada, volta a `DISPONIVEL`. | `AdocaoService.avaliarSolicitacao` | 409 |
 
+**Cadastros**
 
+| # | Regra | Onde está implementada | Resposta |
+|:-:|---|---|:-:|
+| 7 | Dois usuários não podem ter o mesmo e-mail. | `UsuarioService.cadastrar` | 409 |
+| 8 | Só responsáveis verificados podem cadastrar animais. | `AnimalService.cadastrarAnimal` | 409 |
+| 9 | Um animal com solicitações de adoção não pode ser removido. | `AnimalService.remover` | 409 |
+| 10 | Um usuário com solicitações de adoção ou responsável por animais não pode ser removido. | `UsuarioService.remover` | 409 |
+
+As exceções são convertidas em respostas HTTP pelo `ErroHandler`: `IllegalArgumentException` → 400 (dado inválido), `NaoEncontradoException` → 404 (registro inexistente) e `IllegalStateException` → 409 (regra de negócio impediu a operação).
 
 ---
 
