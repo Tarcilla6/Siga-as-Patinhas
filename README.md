@@ -743,12 +743,16 @@ Foram utilizadas ferramentas de IA como apoio ao aprendizado, à programação e
 | "Me explique como usar o Hibernate com o SQLite no Java; como configurar, fazer os contratos do repository e o repository em memória." | Compreender a persistência e a estrutura de repositories. |
 | "O que é EAGER?" | Compreender o carregamento de relacionamentos. |
 | "Analise o nosso README e veja o que é bom mudar." | Revisar a documentação. |
+| "Pode fazer um pequeno resumo explicando o que são os services?" / "O que são os números 200, 201 etc.?" | Entender as camadas e os códigos de status HTTP. |
+| "Veja se o projeto atende ao que foi pedido." / "Verifique como está o trabalho, o que está faltando." | Comparar o projeto com o enunciado e listar pendências. |
 
 ### 🔍 15.3 Revisão e adaptação do conteúdo gerado
 
 - ✅ O código foi adaptado aos nomes, pacotes e models do projeto.
 - ✅ A compilação foi verificada com `mvn clean compile` e a aplicação foi iniciada para confirmar a criação das tabelas no SQLite.
-
+- ✅ Problemas encontrados na revisão e corrigidos pelo grupo:
+- As validações do `UsuarioService` usavam `RuntimeException`, que gerava erro 500; foram trocadas por `IllegalArgumentException` (400) e `IllegalStateException` (409);
+- A rota de solicitação de adoção foi ajustada para `/api/adocoes/interesse`, para ficar igual à chamada prevista no frontend;
 
 ---
 
