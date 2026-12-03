@@ -704,7 +704,7 @@ A primeira versão dos repositories usava **Spring Data JPA** (`JpaRepository`).
 | Antônio Henrique | 🎨 UX / Documentação | [Detalhar tarefas realizadas] |
 | Luísa Geórgia | 💻 Frontend | [Detalhar tarefas realizadas] |
 | Mayara Eduarda | 💻 Frontend | Desenvolveu todo o frontend, escolheu a task de tecnologias do frontend, design system, DTO de cidadão |
-| Maria Gabriella | 💻 Frontend | [Detalhar tarefas realizadas] |
+| Maria Gabriella | 💻 Frontend | Organização e divisão das atividades e responsabilidades de cada integrante do grupo. Apoio na organização do frontend, auxiliando na separação e classificação das telas por ordem de prioridade e importância, para orientar a sequência de desenvolvimento. Elaboração e organização de documentos ao longo das etapas do projeto. Apoio na documentação e no registro da evolução do projeto. Criação e inclusão do DTO EventoResponse no backend, com envio do código ao GitHub.|
 | Kamyla Vitória | ⚙️ Backend | Criação e desenvolvimento de todos os service originais |
 | Thamires Vitória | ⚙️ Backend | Estrutura inical do projeto, Primeiros models(Animal, interesse, favoritos e ENUM), Repositories (contratos, implementações Hibernate e em memória), configuração do Hibernate e revisão do README. |
 | Thais Vitória | ⚙️ Backend | Models, NaoEncontradoException ajuste de exceções nos services, DTOS de interesse, favorito, inscrição, ONG, animal, ErroHandler, Controllers e dados iniciais para teste |
