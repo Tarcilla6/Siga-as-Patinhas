@@ -1,3 +1,4 @@
+
 package br.com.sigaaspatinhas.backend.Repository;
 
 import br.com.sigaaspatinhas.backend.Model.EventoModel;
@@ -18,7 +19,8 @@ public class EventoRepositoryMemoria implements EventoRepository {
     @Override
     public EventoModel salvar(EventoModel evento) {
 
-        Optional<EventoModel> eventoExistente = buscarPorId(evento.getId());
+        Optional<EventoModel> eventoExistente =
+                buscarPorId(evento.getId());
 
         if (eventoExistente.isPresent()) {
             eventos.remove(eventoExistente.get());
@@ -29,7 +31,30 @@ public class EventoRepositoryMemoria implements EventoRepository {
         return evento;
     }
 
+    @Override
+    public EventoModel atualizar(EventoModel evento) {
 
+        if (evento == null || evento.getId() == null) {
+            throw new IllegalArgumentException(
+                    "O evento e seu ID devem ser informados para atualização."
+            );
+        }
+
+        Optional<EventoModel> eventoExistente =
+                buscarPorId(evento.getId());
+
+        if (eventoExistente.isEmpty()) {
+            throw new IllegalStateException(
+                    "Não é possível atualizar: evento não encontrado."
+            );
+        }
+
+        int indice = eventos.indexOf(eventoExistente.get());
+
+        eventos.set(indice, evento);
+
+        return evento;
+    }
 
     @Override
     public Optional<EventoModel> buscarPorId(UUID id) {

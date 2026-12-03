@@ -11,6 +11,8 @@ public interface UsuarioRepository {
 
     UsuarioModel salvar(UsuarioModel usuario);
 
+    UsuarioModel atualizar(UsuarioModel usuario);
+
     List<UsuarioModel> listarTodos();
 
     Optional<UsuarioModel> buscarPorId(UUID id);
