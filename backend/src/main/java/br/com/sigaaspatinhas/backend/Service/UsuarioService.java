@@ -9,31 +9,69 @@ import br.com.sigaaspatinhas.backend.Model.ResponsavelModel;
 import br.com.sigaaspatinhas.backend.Repository.UsuarioRepository;
 import br.com.sigaaspatinhas.backend.Repository.OngRepository;
 import br.com.sigaaspatinhas.backend.Repository.ResponsavelRepository;
+import br.com.sigaaspatinhas.backend.Repository.InteresseRepository;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
 @Service
 public class UsuarioService {
 
-    private final UsuarioRepository usuarioRepository;
+        private final UsuarioRepository usuarioRepository;
     private final OngRepository ongRepository;
     private final ResponsavelRepository responsavelRepository;
+    private final InteresseRepository interesseRepository;
     private final PasswordEncoder passwordEncoder;
 
     public UsuarioService(
             UsuarioRepository usuarioRepository,
             OngRepository ongRepository,
             ResponsavelRepository responsavelRepository,
+            InteresseRepository interesseRepository,
             PasswordEncoder passwordEncoder) {
 
         this.usuarioRepository = usuarioRepository;
         this.ongRepository = ongRepository;
         this.responsavelRepository = responsavelRepository;
+        this.interesseRepository = interesseRepository;
         this.passwordEncoder = passwordEncoder;
+    }
+
+    public List<UsuarioModel> listar() {
+        return usuarioRepository.listarTodos();
+    }
+
+    public UsuarioModel buscarPorId(UUID id) {
+        return usuarioRepository.buscarPorId(id)
+                .orElseThrow(() -> new NaoEncontradoException(
+                        "Usuário não encontrado."
+                ));
+    }
+    
+    public void remover(UUID id) {
+        buscarPorId(id);
+
+        if (!interesseRepository.listarPorUsuario(id).isEmpty()) {
+            throw new IllegalStateException(
+                    "Este usuário possui solicitações de adoção e não pode ser removido."
+            );
+        }
+
+        boolean ehResponsavel = responsavelRepository.listarTodos().stream()
+                .anyMatch(r -> r.getUsuario() != null
+                        && r.getUsuario().getId().equals(id));
+
+        if (ehResponsavel) {
+            throw new IllegalStateException(
+                    "Este usuário é responsável por animais e não pode ser removido."
+            );
+        }
+
+        usuarioRepository.remover(id);
     }
 
     // RN001, RN002, RN003, RN005, RN006 e RN008
@@ -45,47 +83,47 @@ public class UsuarioService {
             String cpf) {
 
         if (nome == null || nome.isBlank()) {
-            throw new RuntimeException("O nome é obrigatório.");
+            throw new IllegalArgumentException("O nome é obrigatório.");
         }
 
         if (email == null || email.isBlank()) {
-            throw new RuntimeException("O e-mail é obrigatório.");
+            throw new IllegalArgumentException("O e-mail é obrigatório.");
         }
 
         if (senha == null || senha.isBlank()) {
-            throw new RuntimeException("A senha é obrigatória.");
+            throw new IllegalArgumentException("A senha é obrigatória.");
         }
 
         if (confirmarSenha == null || confirmarSenha.isBlank()) {
-            throw new RuntimeException("Confirme sua senha.");
+            throw new IllegalArgumentException("Confirme sua senha.");
         }
 
         email = email.trim().toLowerCase();
 
         if (!emailValido(email)) {
-            throw new RuntimeException("E-mail inválido.");
+            throw new IllegalArgumentException("E-mail inválido.");
         }
 
         if (usuarioRepository.existePorEmail(email)) {
-            throw new RuntimeException("Este e-mail já está cadastrado.");
+            throw new IllegalStateException("Este e-mail já está cadastrado.");
         }
 
         if (!senha.equals(confirmarSenha)) {
-            throw new RuntimeException("As senhas não coincidem.");
+            throw new IllegalArgumentException("As senhas não coincidem.");
         }
 
         if (senha.length() < 8) {
-            throw new RuntimeException("A senha deve possuir pelo menos 8 caracteres.");
+            throw new IllegalArgumentException("A senha deve possuir pelo menos 8 caracteres.");
         }
 
         if (cpf != null && !cpf.isBlank()) {
             cpf = cpf.replaceAll("[^0-9]", "");
 
             if (!cpfValido(cpf)) {
-                throw new RuntimeException("CPF inválido.");
+                throw new IllegalArgumentException("CPF inválido.");
             }
         } else {
-            throw new RuntimeException("O CPF é obrigatório.");
+            throw new IllegalArgumentException("O CPF é obrigatório.");
         }
 
         UsuarioModel usuario = new UsuarioModel(
@@ -163,24 +201,24 @@ public class UsuarioService {
                 .orElseThrow(() -> new NaoEncontradoException("Usuário não encontrado."));
 
         if (nome == null || nome.isBlank()) {
-            throw new RuntimeException("O nome é obrigatório.");
+            throw new IllegalArgumentException("O nome é obrigatório.");
         }
 
         if (email == null || email.isBlank()) {
-            throw new RuntimeException("O e-mail é obrigatório.");
+            throw new IllegalArgumentException("O e-mail é obrigatório.");
         }
 
         email = email.trim().toLowerCase();
 
         if (!emailValido(email)) {
-            throw new RuntimeException("E-mail inválido.");
+            throw new IllegalArgumentException("E-mail inválido.");
         }
 
         UsuarioModel usuarioComEmail = usuarioRepository.buscarPorEmail(email)
                 .orElse(null);
 
         if (usuarioComEmail != null && !usuarioComEmail.getId().equals(id)) {
-            throw new RuntimeException("Este e-mail já está em uso.");
+            throw new IllegalStateException("Este e-mail já está em uso.");
         }
 
         if (cpf != null && !cpf.isBlank()) {
@@ -188,7 +226,7 @@ public class UsuarioService {
             cpf = cpf.replaceAll("[^0-9]", "");
 
             if (!cpfValido(cpf)) {
-                throw new RuntimeException("CPF inválido.");
+                throw new IllegalArgumentException("CPF inválido.");
             }
         }
 
@@ -211,15 +249,15 @@ public class UsuarioService {
                 .orElseThrow(() -> new NaoEncontradoException("Usuário não encontrado."));
 
         if (!passwordEncoder.matches(senhaAtual, usuario.getSenhaHash())) {
-            throw new RuntimeException("Senha atual incorreta.");
+            throw new IllegalArgumentException("Senha atual incorreta.");
         }
 
         if (novaSenha == null || novaSenha.length() < 8) {
-            throw new RuntimeException("A nova senha deve possuir pelo menos 8 caracteres.");
+            throw new IllegalArgumentException("A nova senha deve possuir pelo menos 8 caracteres.");
         }
 
         if (!novaSenha.equals(confirmarSenha)) {
-            throw new RuntimeException("As senhas não coincidem.");
+            throw new IllegalArgumentException("As senhas não coincidem.");
         }
 
         usuario.setSenhaHash(passwordEncoder.encode(novaSenha));
@@ -231,19 +269,19 @@ public class UsuarioService {
     public UsuarioModel autenticar(String email, String senha) {
 
         if (email == null || senha == null) {
-            throw new RuntimeException("Informe e-mail e senha.");
+            throw new IllegalArgumentException("Informe e-mail e senha.");
         }
 
         UsuarioModel usuario = usuarioRepository
                 .buscarPorEmail(email.trim().toLowerCase())
-                .orElseThrow(() -> new RuntimeException("Usuário ou senha inválidos."));
+                .orElseThrow(() -> new IllegalArgumentException("Usuário ou senha inválidos."));
 
         if (!usuario.isAtivo()) {
-            throw new RuntimeException("Esta conta está desativada.");
+            throw new IllegalStateException("Esta conta está desativada.");
         }
 
         if (!passwordEncoder.matches(senha, usuario.getSenhaHash())) {
-            throw new RuntimeException("Usuário ou senha inválidos.");
+            throw new IllegalArgumentException("Usuário ou senha inválidos.");
         }
 
         return usuario;
@@ -256,7 +294,7 @@ public class UsuarioService {
                 .orElseThrow(() -> new NaoEncontradoException("Responsável não encontrado."));
 
         if (!responsavel.isVerificado()) {
-            throw new RuntimeException("Responsável ainda não foi autorizado.");
+            throw new IllegalStateException("Responsável ainda não foi autorizado.");
         }
 
         return responsavel;
