@@ -10,23 +10,29 @@ import {
   City,
 } from "iconoir-react";
 
-const Toast = ({ message, onClose }: { message: string; onClose: () => void }) => {
+const Toast = ({
+                 message,
+                 onClose,
+               }: {
+  message: string;
+  onClose: () => void;
+}) => {
   React.useEffect(() => {
     const timer = setTimeout(onClose, 3000);
     return () => clearTimeout(timer);
   }, [onClose]);
 
   return (
-    <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 bg-[#571A00] text-[#FEE08A] border border-[#FEE08A] px-6 py-3 rounded-full shadow-xl font-bold text-sm text-center">
-      {message}
-    </div>
+      <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 bg-[#571A00] text-[#FEE08A] border border-[#FEE08A] px-6 py-3 rounded-full shadow-xl font-bold text-sm text-center">
+        {message}
+      </div>
   );
 };
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
   const [profile, setProfile] = useState<"CIDADAO" | "ONG" | "GOVERNO">(
-    "CIDADAO",
+      "CIDADAO",
   );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -39,13 +45,15 @@ export const Login: React.FC = () => {
     e.preventDefault();
     setError(null);
 
-    if (!email.trim() || !password.trim() || !profile) {
-      setError("Por favor, preencha todos os campos obrigatÃ³rios.");
+    if (!email.trim() || !password.trim()) {
+      setError("Por favor, preencha todos os campos obrigatórios.");
       return;
     }
 
     if (profile !== "CIDADAO") {
-      setToastMessage("FunÃ§Ã£o em desenvolvimento nesta versÃ£o MVP. Por enquanto, acesse como CidadÃ£o. ðŸš§");
+      setToastMessage(
+          "Função em desenvolvimento nesta versão MVP. Por enquanto, acesse como Cidadão. 🚧",
+      );
       return;
     }
 
@@ -60,3 +68,13 @@ export const Login: React.FC = () => {
     }
   };
 
+  return (
+      <>
+        {/* Mantenha aqui o JSX do seu formulário (campos, botões, seletor de perfil) */}
+
+        {toastMessage && (
+            <Toast message={toastMessage} onClose={() => setToastMessage(null)} />
+        )}
+      </>
+  );
+};
