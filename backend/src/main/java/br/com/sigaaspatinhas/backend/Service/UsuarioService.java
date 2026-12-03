@@ -45,47 +45,47 @@ public class UsuarioService {
             String cpf) {
 
         if (nome == null || nome.isBlank()) {
-            throw new RuntimeException("O nome é obrigatório.");
+            throw new IllegalArgumentException("O nome é obrigatório.");
         }
 
         if (email == null || email.isBlank()) {
-            throw new RuntimeException("O e-mail é obrigatório.");
+            throw new IllegalArgumentException("O e-mail é obrigatório.");
         }
 
         if (senha == null || senha.isBlank()) {
-            throw new RuntimeException("A senha é obrigatória.");
+            throw new IllegalArgumentException("A senha é obrigatória.");
         }
 
         if (confirmarSenha == null || confirmarSenha.isBlank()) {
-            throw new RuntimeException("Confirme sua senha.");
+            throw new IllegalArgumentException("Confirme sua senha.");
         }
 
         email = email.trim().toLowerCase();
 
         if (!emailValido(email)) {
-            throw new RuntimeException("E-mail inválido.");
+            throw new IllegalArgumentException("E-mail inválido.");
         }
 
         if (usuarioRepository.existePorEmail(email)) {
-            throw new RuntimeException("Este e-mail já está cadastrado.");
+            throw new IllegalStateException("Este e-mail já está cadastrado.");
         }
 
         if (!senha.equals(confirmarSenha)) {
-            throw new RuntimeException("As senhas não coincidem.");
+            throw new IllegalArgumentException("As senhas não coincidem.");
         }
 
         if (senha.length() < 8) {
-            throw new RuntimeException("A senha deve possuir pelo menos 8 caracteres.");
+            throw new IllegalArgumentException("A senha deve possuir pelo menos 8 caracteres.");
         }
 
         if (cpf != null && !cpf.isBlank()) {
             cpf = cpf.replaceAll("[^0-9]", "");
 
             if (!cpfValido(cpf)) {
-                throw new RuntimeException("CPF inválido.");
+                throw new IllegalArgumentException("CPF inválido.");
             }
         } else {
-            throw new RuntimeException("O CPF é obrigatório.");
+            throw new IllegalArgumentException("O CPF é obrigatório.");
         }
 
         UsuarioModel usuario = new UsuarioModel(
@@ -163,24 +163,24 @@ public class UsuarioService {
                 .orElseThrow(() -> new NaoEncontradoException("Usuário não encontrado."));
 
         if (nome == null || nome.isBlank()) {
-            throw new RuntimeException("O nome é obrigatório.");
+            throw new IllegalArgumentException("O nome é obrigatório.");
         }
 
         if (email == null || email.isBlank()) {
-            throw new RuntimeException("O e-mail é obrigatório.");
+            throw new IllegalArgumentException("O e-mail é obrigatório.");
         }
 
         email = email.trim().toLowerCase();
 
         if (!emailValido(email)) {
-            throw new RuntimeException("E-mail inválido.");
+            throw new IllegalArgumentException("E-mail inválido.");
         }
 
         UsuarioModel usuarioComEmail = usuarioRepository.buscarPorEmail(email)
                 .orElse(null);
 
         if (usuarioComEmail != null && !usuarioComEmail.getId().equals(id)) {
-            throw new RuntimeException("Este e-mail já está em uso.");
+            throw new IllegalStateException("Este e-mail já está em uso.");
         }
 
         if (cpf != null && !cpf.isBlank()) {
@@ -188,7 +188,7 @@ public class UsuarioService {
             cpf = cpf.replaceAll("[^0-9]", "");
 
             if (!cpfValido(cpf)) {
-                throw new RuntimeException("CPF inválido.");
+                throw new IllegalArgumentException("CPF inválido.");
             }
         }
 
@@ -211,15 +211,15 @@ public class UsuarioService {
                 .orElseThrow(() -> new NaoEncontradoException("Usuário não encontrado."));
 
         if (!passwordEncoder.matches(senhaAtual, usuario.getSenhaHash())) {
-            throw new RuntimeException("Senha atual incorreta.");
+            throw new IllegalArgumentException("Senha atual incorreta.");
         }
 
         if (novaSenha == null || novaSenha.length() < 8) {
-            throw new RuntimeException("A nova senha deve possuir pelo menos 8 caracteres.");
+            throw new IllegalArgumentException("A nova senha deve possuir pelo menos 8 caracteres.");
         }
 
         if (!novaSenha.equals(confirmarSenha)) {
-            throw new RuntimeException("As senhas não coincidem.");
+            throw new IllegalArgumentException("As senhas não coincidem.");
         }
 
         usuario.setSenhaHash(passwordEncoder.encode(novaSenha));
@@ -231,19 +231,19 @@ public class UsuarioService {
     public UsuarioModel autenticar(String email, String senha) {
 
         if (email == null || senha == null) {
-            throw new RuntimeException("Informe e-mail e senha.");
+            throw new IllegalArgumentException("Informe e-mail e senha.");
         }
 
         UsuarioModel usuario = usuarioRepository
                 .buscarPorEmail(email.trim().toLowerCase())
-                .orElseThrow(() -> new RuntimeException("Usuário ou senha inválidos."));
+                .orElseThrow(() -> new IllegalArgumentException("Usuário ou senha inválidos."));
 
         if (!usuario.isAtivo()) {
-            throw new RuntimeException("Esta conta está desativada.");
+            throw new IllegalStateException("Esta conta está desativada.");
         }
 
         if (!passwordEncoder.matches(senha, usuario.getSenhaHash())) {
-            throw new RuntimeException("Usuário ou senha inválidos.");
+            throw new IllegalArgumentException("Usuário ou senha inválidos.");
         }
 
         return usuario;
@@ -256,7 +256,7 @@ public class UsuarioService {
                 .orElseThrow(() -> new NaoEncontradoException("Responsável não encontrado."));
 
         if (!responsavel.isVerificado()) {
-            throw new RuntimeException("Responsável ainda não foi autorizado.");
+            throw new IllegalStateException("Responsável ainda não foi autorizado.");
         }
 
         return responsavel;
