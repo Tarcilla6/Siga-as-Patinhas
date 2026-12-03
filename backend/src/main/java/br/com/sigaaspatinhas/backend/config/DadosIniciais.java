@@ -45,23 +45,50 @@ public class DadosIniciais implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        ResponsavelModel responsavel = garantirCuidador();
+
+        ResponsavelModel responsavel1 = garantirCuidador(
+                "Cuidador de Exemplo",
+                "cuidador@sigaaspatinhas.com",
+                24
+        );
+
+        ResponsavelModel responsavel2 = garantirCuidador(
+                "Maria Oliveira",
+                "maria@sigaaspatinhas.com",
+                12
+        );
+
+        ResponsavelModel responsavel3 = garantirCuidador(
+                "João Santos",
+                "joao@sigaaspatinhas.com",
+                6
+        );
+
         UsuarioModel cidadao = garantirCidadao();
-        AnimalModel animal = garantirAnimal(responsavel);
+
+        AnimalModel animal = garantirAnimal(responsavel1);
 
         System.out.println();
         System.out.println(">>> Dados para teste:");
-        System.out.println(">>> responsavelId = " + responsavel.getId());
-        System.out.println(">>> usuarioId     = " + cidadao.getId());
-        System.out.println(">>> animalId      = " + animal.getId());
+        System.out.println(">>> Responsável 1: " + responsavel1.getId());
+        System.out.println(">>> Responsável 2: " + responsavel2.getId());
+        System.out.println(">>> Responsável 3: " + responsavel3.getId());
+        System.out.println(">>> Cidadão: " + cidadao.getId());
+        System.out.println(">>> Animal: " + animal.getId());
+
         System.out.println();
     }
 
-    private ResponsavelModel garantirCuidador() {
-        UsuarioModel usuario = usuarioRepository.buscarPorEmail(EMAIL_CUIDADOR)
+    private ResponsavelModel garantirCuidador(
+            String nome,
+            String email,
+            int respondeEmHoras
+    ) {
+
+        UsuarioModel usuario = usuarioRepository.buscarPorEmail(email)
                 .orElseGet(() -> usuarioRepository.salvar(new UsuarioModel(
-                        "Cuidador de Exemplo",
-                        EMAIL_CUIDADOR,
+                        nome,
+                        email,
                         passwordEncoder.encode("senha12345"),
                         Perfil.CUIDADOR
                 )));
@@ -71,13 +98,19 @@ public class DadosIniciais implements CommandLineRunner {
                         && r.getUsuario().getId().equals(usuario.getId()))
                 .findFirst()
                 .orElseGet(() -> {
+
                     ResponsavelModel novo = new ResponsavelModel(
-                            "Cuidador de Exemplo", true, 24
+                            nome,
+                            true,
+                            respondeEmHoras
                     );
+
                     novo.setUsuario(usuario);
+
                     return responsavelRepository.salvar(novo);
                 });
     }
+
 
     private UsuarioModel garantirCidadao() {
         return usuarioRepository.buscarPorEmail(EMAIL_CIDADAO)
