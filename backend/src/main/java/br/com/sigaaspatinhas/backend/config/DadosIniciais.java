@@ -1,3 +1,4 @@
+
 package br.com.sigaaspatinhas.backend.config;
 
 import br.com.sigaaspatinhas.backend.Model.AnimalModel;
@@ -70,7 +71,9 @@ public class DadosIniciais implements CommandLineRunner {
                         && r.getUsuario().getId().equals(usuario.getId()))
                 .findFirst()
                 .orElseGet(() -> {
-                    ResponsavelModel novo = new ResponsavelModel("Cuidador de Exemplo", true, 24);
+                    ResponsavelModel novo = new ResponsavelModel(
+                            "Cuidador de Exemplo", true, 24
+                    );
                     novo.setUsuario(usuario);
                     return responsavelRepository.salvar(novo);
                 });
@@ -87,13 +90,24 @@ public class DadosIniciais implements CommandLineRunner {
     }
 
     private AnimalModel garantirAnimal(ResponsavelModel responsavel) {
+
         return animalRepository.listarTodos().stream()
                 .filter(a -> NOME_ANIMAL.equals(a.getNome())
                         && a.getResponsavel() != null
                         && a.getResponsavel().getId().equals(responsavel.getId()))
                 .findFirst()
+                .map(animalExistente -> {
+                    animalExistente.setPublicadoParaAdocao(true);
+
+                    animalExistente.setFotos(new ArrayList<>(
+                            List.of("/images/thor.webp")
+                    ));
+
+                    return animalRepository.atualizar(animalExistente);
+                })
                 .orElseGet(() -> {
                     AnimalModel animal = new AnimalModel();
+
                     animal.setNome(NOME_ANIMAL);
                     animal.setEspecie("Cachorro");
                     animal.setSexo(Sexo.MACHO);
@@ -103,10 +117,19 @@ public class DadosIniciais implements CommandLineRunner {
                     animal.setCastrado(true);
                     animal.setVacinado(true);
                     animal.setConviveBem(true);
+                    animal.setPublicadoParaAdocao(true);
                     animal.setHistorico("Resgatado na praia, muito dócil.");
-                    animal.setTemperamentos(new LinkedHashSet<>(Set.of("Brincalhão", "Carinhoso")));
-                    animal.setFotos(new ArrayList<>(List.of("https://exemplo.com/fotos/thor.jpg")));
+
+                    animal.setTemperamentos(new LinkedHashSet<>(
+                            Set.of("Brincalhão", "Carinhoso")
+                    ));
+
+                    animal.setFotos(new ArrayList<>(
+                            List.of("/images/thor.webp")
+                    ));
+
                     animal.setResponsavel(responsavel);
+
                     return animalRepository.salvar(animal);
                 });
     }
