@@ -53,4 +53,8 @@ public class InteresseModel {
     public StatusValidacao getStatus() { return status; }
     public void setStatus(StatusValidacao status) { this.status = status; }
     public String getMensagem() { return mensagem; }
+
+    public void setId(UUID uuid) {
+
+    }
 }

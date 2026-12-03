@@ -18,6 +18,10 @@ public class InteresseRepositoryMemoria implements InteresseRepository {
     @Override
     public InteresseModel salvar(InteresseModel interesse) {
 
+        if (interesse.getId() == null) {
+            interesse.setId(UUID.randomUUID());
+        }
+
         if (interesse.getId() != null) {
             Optional<InteresseModel> interesseExistente =
                     buscarPorId(interesse.getId());

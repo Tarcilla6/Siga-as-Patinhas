@@ -16,6 +16,10 @@ public class ResponsavelRepositoryMemoria implements ResponsavelRepository {
     @Override
     public ResponsavelModel salvar(ResponsavelModel responsavel) {
 
+        if (responsavel.getId() == null) {
+            responsavel.setId(UUID.randomUUID());
+        }
+
         if (responsavel.getId() != null) {
             Optional<ResponsavelModel> responsavelExiste =
                     buscarPorId(responsavel.getId());
