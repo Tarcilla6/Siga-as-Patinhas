@@ -58,7 +58,7 @@ public class AnimalModel{
         return dataCadastro;
     }
 
-    private boolean publicadoParaAdocao = false;
+    private boolean publicadoParaAdocao = true;
 
     public boolean isPublicadoParaAdocao() {
         return publicadoParaAdocao;

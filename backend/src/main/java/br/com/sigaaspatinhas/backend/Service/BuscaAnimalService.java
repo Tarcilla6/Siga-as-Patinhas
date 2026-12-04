@@ -87,8 +87,17 @@ public class BuscaAnimalService {
     // RN041 e RN042: consulta pública de animais disponíveis
     public List<AnimalModel> listarDisponiveisParaAdocao() {
 
-        return animalRepository.listarTodos()
-                .stream()
+        List<AnimalModel> animais = animalRepository.listarTodos();
+
+        animais.forEach(animal -> System.out.println(
+                "[DEBUG ADOÇÃO] " +
+                        animal.getNome() +
+                        " | Status: " + animal.getStatus() +
+                        " | Vacinado: " + animal.isVacinado() +
+                        " | Publicado: " + animal.isPublicadoParaAdocao()
+        ));
+
+        return animais.stream()
                 .filter(animal ->
                         animal.getStatus() == StatusAnimal.DISPONIVEL
                 )
