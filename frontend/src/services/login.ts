@@ -1,4 +1,5 @@
-import { apiRequest} from "./api.ts";
+
+import { apiRequest } from "./api";
 
 export interface UsuarioResponse {
     id: string;
@@ -9,23 +10,18 @@ export interface UsuarioResponse {
     cidade: string | null;
     fotoUrl: string | null;
     ativo: boolean;
-    dataCadastrado: string;
-}
-
-interface LoginRequest {
-    email: string;
-    senha: string;
+    dataCadastro: string;
 }
 
 export async function fazerLogin(
     email: string,
     senha: string
-): Promise<UsuarioResponse>{
-    return apiRequest<UsuarioResponse>('/api/usuarios/login', {
-        method: 'POST',
+): Promise<UsuarioResponse> {
+    return apiRequest<UsuarioResponse>("/api/usuarios/login", {
+        method: "POST",
         body: JSON.stringify({
             email,
             senha,
-        })
+        }),
     });
 }
