@@ -1,4 +1,7 @@
 package br.com.sigaaspatinhas.backend.dto;
 
-public class LoginRequest {
+public record LoginRequest(
+        String email,
+        String senha
+) {
 }

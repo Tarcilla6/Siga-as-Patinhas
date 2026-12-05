@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import br.com.sigaaspatinhas.backend.dto.LoginRequest;
 
 import java.util.List;
 import java.util.UUID;
@@ -51,6 +52,18 @@ public class UsuarioController {
                 request.cpf()
         );
         return ResponseEntity.status(HttpStatus.CREATED).body(UsuarioResponse.de(usuario));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<UsuarioResponse> login(
+            @RequestBody LoginRequest request
+    ) {
+        UsuarioModel usuario = usuarioService.autenticar(
+                request.email(),
+                request.senha()
+        );
+
+        return ResponseEntity.ok(UsuarioResponse.de(usuario));
     }
 
     @DeleteMapping("/{id}")

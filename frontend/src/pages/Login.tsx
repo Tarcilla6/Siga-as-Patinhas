@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { fazerLogin } from "../services/login";
 import { useNavigate } from "react-router-dom";
 import {
   Mail,
@@ -29,16 +30,19 @@ export const Login: React.FC = () => {
     setTimeout(() => setToast(null), 4000);
   };
 
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
     if (profile !== "CIDADAO") {
-      triggerToast("Função em desenvolvimento nesta versão MVP. Por enquanto, acesse como Cidadão. 🚧");
+      triggerToast(
+          "Função em desenvolvimento nesta versão MVP. Por enquanto, acesse como Cidadão. 🚧"
+      );
       return;
     }
 
-    if (!email.trim() || !password.trim() || !profile) {
+    if (!email.trim() || !password.trim()) {
       setError("Por favor, preencha todos os campos obrigatórios.");
       return;
     }
@@ -46,14 +50,23 @@ export const Login: React.FC = () => {
     setLoading(true);
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, 800));
+      const usuario = await fazerLogin(email, password);
+
+      // Guarda os dados do usuário para a Sidebar e outras telas.
+      localStorage.setItem("user", JSON.stringify(usuario));
+
       navigate("/inicio");
-    } catch (err: any) {
-      setError(err.message || "Ocorreu um erro ao entrar. Tente novamente.");
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Ocorreu um erro ao entrar. Tente novamente.");
+      }
     } finally {
       setLoading(false);
     }
   };
+
 
   return (
     <div className="min-h-screen bg-[#FFFDDD] text-[#571A00] flex flex-col justify-between">
