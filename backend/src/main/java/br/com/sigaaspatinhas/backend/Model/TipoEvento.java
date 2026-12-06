@@ -4,5 +4,6 @@ public enum TipoEvento {
     CASTRACAO,
     VACINACAO,
     ADOCAO,
+    PALESTRA,
     OUTRAS
 }
