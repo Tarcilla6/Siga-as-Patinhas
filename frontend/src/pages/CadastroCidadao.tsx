@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { cadastrarCidadao} from "../services/usuarioService.ts";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, UserCircle, CloudUpload, Eye, EyeClosed } from "iconoir-react";
 
@@ -31,6 +32,7 @@ export const CadastroCidadao: React.FC = () => {
   const [termos, setTermos] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showToast, setShowToast] = useState(false);
+  const [erro, setErro] = useState("");
 
   // Validação das senhas
   const senhaCurta = senha.length > 0 && senha.length < SENHA_MIN;
@@ -62,18 +64,62 @@ export const CadastroCidadao: React.FC = () => {
     }
   };
 
+
   const handleContinuar = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!termos || !senhaValida) return;
+    setErro("");
+
+    if (!nome.trim() || !cpf.trim() || !nascimento || !email.trim() || !celular.trim()) {
+      setErro("Preencha todos os campos obrigatórios.");
+      return;
+    }
+
+    if (!termos) {
+      setErro("Você precisa aceitar os Termos de Uso.");
+      return;
+    }
+
+    if (!senhaValida) {
+      setErro("Verifique sua senha e a confirmação.");
+      return;
+    }
+
+    const cpfSemFormatacao = cpf.replace(/\D/g, "");
+
+    if (cpfSemFormatacao.length !== 11) {
+      setErro("Informe um CPF válido.");
+      return;
+    }
+
     setLoading(true);
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    setLoading(false);
-    setShowToast(true);
-    setTimeout(() => {
-      setShowToast(false);
-      navigate("/");
-    }, 1500);
+
+    try {
+      await cadastrarCidadao({
+        nome: nome.trim(),
+        email: email.trim(),
+        senha,
+        confirmarSenha,
+        cpf: cpfSemFormatacao,
+      });
+
+      setShowToast(true);
+
+      setTimeout(() => {
+        setShowToast(false);
+        navigate("/login");
+      }, 1500);
+
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setErro(err.message);
+      } else {
+        setErro("Não foi possível realizar o cadastro. Tente novamente.");
+      }
+    } finally {
+      setLoading(false);
+    }
   };
+
 
   return (
       <div className="min-h-screen bg-[#FFFDDD] text-[#571A00] flex flex-col">
@@ -289,6 +335,11 @@ export const CadastroCidadao: React.FC = () => {
             </div>
 
             <div className="bg-[#FEE08A] p-4 rounded-2xl space-y-4">
+              {erro && (
+                  <p className="text-sm font-bold text-red-700 text-center">
+                    {erro}
+                  </p>
+              )}
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                     type="checkbox"
