@@ -6,18 +6,27 @@ export async function apiRequest<T>(
     endpoint: string,
     options: RequestInit = {},
 ): Promise<T> {
+
+    const headers = new Headers(options.headers);
+
+    // FormData precisa que o navegador defina o Content-Type
+    // com o boundary correto.
+    const isFormData = options.body instanceof FormData;
+
+    if (!isFormData && !headers.has("Content-Type")) {
+        headers.set("Content-Type", "application/json");
+    }
+
     const response = await fetch(`${API_URL}${endpoint}`, {
         ...options,
-        headers: {
-            "Content-Type": "application/json",
-            ...options.headers,
-        },
+        headers,
     });
 
     if (!response.ok) {
         const resposta = await response.text();
 
-        let mensagem = `Não foi possível realizar a operação. Erro ${response.status}.`;
+        let mensagem =
+            `Não foi possível realizar a operação. Erro ${response.status}.`;
 
         if (resposta) {
             try {

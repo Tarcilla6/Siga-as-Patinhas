@@ -19,6 +19,10 @@ export interface NovoCidadaoRequest {
     senha: string;
     confirmarSenha: string;
     cpf: string;
+    dataNascimento?: string;
+    telefone?: string;
+    cidade?: string;
+    foto?: File | null;
 }
 
 export async function listarUsuarios(): Promise<UsuarioResponse[]> {
@@ -35,13 +39,38 @@ export async function buscarUsuarioPorId(
 export async function cadastrarCidadao(
     dados: NovoCidadaoRequest
 ): Promise<UsuarioResponse> {
+
+    const formulario = new FormData();
+
+    formulario.append("nome", dados.nome);
+    formulario.append("email", dados.email);
+    formulario.append("senha", dados.senha);
+    formulario.append("confirmarSenha", dados.confirmarSenha);
+    formulario.append("cpf", dados.cpf);
+
+    if (dados.dataNascimento) {
+        formulario.append("dataNascimento", dados.dataNascimento);
+    }
+
+    if (dados.telefone) {
+        formulario.append("telefone", dados.telefone);
+    }
+
+    if (dados.cidade) {
+        formulario.append("cidade", dados.cidade);
+    }
+
+    if (dados.foto) {
+        formulario.append("foto", dados.foto);
+    }
+
     return apiRequest<UsuarioResponse>("/api/usuarios", {
         method: "POST",
-        body: JSON.stringify(dados),
+        body: formulario,
     });
 }
 
-// Mantém compatibilidade com possíveis outros arquivos
+// Mantém compatibilidade com outros arquivos
 export const cadastrarUsuario = cadastrarCidadao;
 
 export async function removerUsuario(id: string): Promise<void> {
