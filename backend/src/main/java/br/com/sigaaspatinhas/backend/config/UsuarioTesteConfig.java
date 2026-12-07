@@ -34,6 +34,7 @@ public class UsuarioTesteConfig {
                 usuarioRepository.salvar(usuario);
 
                 System.out.println("Usuário de demonstração criado!");
+                System.out.println(">>> Usuário: " + usuario.getId());
             }
         };
     }

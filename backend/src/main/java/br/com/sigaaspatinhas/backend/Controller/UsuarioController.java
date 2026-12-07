@@ -5,14 +5,9 @@ import br.com.sigaaspatinhas.backend.Service.UsuarioService;
 import br.com.sigaaspatinhas.backend.dto.NovoCidadaoRequest;
 import br.com.sigaaspatinhas.backend.dto.UsuarioResponse;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import br.com.sigaaspatinhas.backend.dto.LoginRequest;
 
 import java.util.List;
@@ -42,16 +37,25 @@ public class UsuarioController {
         return ResponseEntity.ok(UsuarioResponse.de(usuario));
     }
 
-    @PostMapping
-    public ResponseEntity<UsuarioResponse> cadastrar(@RequestBody NovoCidadaoRequest request) {
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<UsuarioResponse> cadastrar(
+            @ModelAttribute NovoCidadaoRequest request
+    ) {
         UsuarioModel usuario = usuarioService.cadastrar(
                 request.nome(),
                 request.email(),
                 request.senha(),
                 request.confirmarSenha(),
-                request.cpf()
+                request.cpf(),
+                request.dataNascimento(),
+                request.telefone(),
+                request.cidade(),
+                request.foto()
         );
-        return ResponseEntity.status(HttpStatus.CREATED).body(UsuarioResponse.de(usuario));
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(UsuarioResponse.de(usuario));
     }
 
     @PostMapping("/login")

@@ -13,15 +13,21 @@ import br.com.sigaaspatinhas.backend.Repository.InteresseRepository;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.LocalDate;
 
 @Service
 public class UsuarioService {
 
-        private final UsuarioRepository usuarioRepository;
+    private final UsuarioRepository usuarioRepository;
     private final OngRepository ongRepository;
     private final ResponsavelRepository responsavelRepository;
     private final InteresseRepository interesseRepository;
@@ -51,7 +57,7 @@ public class UsuarioService {
                         "Usuário não encontrado."
                 ));
     }
-    
+
     public void remover(UUID id) {
         buscarPorId(id);
 
@@ -80,7 +86,12 @@ public class UsuarioService {
             String email,
             String senha,
             String confirmarSenha,
-            String cpf) {
+            String cpf,
+            LocalDate dataNascimento,
+            String telefone,
+            String cidade,
+            MultipartFile foto
+    ) {
 
         if (nome == null || nome.isBlank()) {
             throw new IllegalArgumentException("O nome é obrigatório.");
@@ -113,7 +124,9 @@ public class UsuarioService {
         }
 
         if (senha.length() < 8) {
-            throw new IllegalArgumentException("A senha deve possuir pelo menos 8 caracteres.");
+            throw new IllegalArgumentException(
+                    "A senha deve possuir pelo menos 8 caracteres."
+            );
         }
 
         if (cpf != null && !cpf.isBlank()) {
@@ -126,6 +139,12 @@ public class UsuarioService {
             throw new IllegalArgumentException("O CPF é obrigatório.");
         }
 
+        if (dataNascimento != null && dataNascimento.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException(
+                    "A data de nascimento não pode ser futura."
+            );
+        }
+
         UsuarioModel usuario = new UsuarioModel(
                 nome.trim(),
                 email,
@@ -134,8 +153,58 @@ public class UsuarioService {
         );
 
         usuario.setCpf(cpf);
+        usuario.setDataNascimento(dataNascimento);
+        usuario.setTelefone(telefone);
+        usuario.setCidade(cidade);
+
+        // Salva a foto localmente, se o usuário tiver enviado uma.
+        if (foto != null && !foto.isEmpty()) {
+            usuario.setFotoUrl(salvarFoto(foto));
+        }
 
         return usuarioRepository.salvar(usuario);
+    }
+
+    private String salvarFoto(MultipartFile foto) {
+
+        try {
+            String nomeOriginal = foto.getOriginalFilename();
+
+            String extensao = "";
+
+            if (nomeOriginal != null && nomeOriginal.contains(".")) {
+                extensao = nomeOriginal.substring(
+                        nomeOriginal.lastIndexOf(".")
+                ).toLowerCase();
+
+                if (!extensao.matches("\\.(jpg|jpeg|png|webp)")) {
+                    throw new IllegalArgumentException(
+                            "Formato de imagem não permitido. Use JPG, PNG ou WEBP."
+                    );
+                }
+            } else {
+                throw new IllegalArgumentException(
+                        "Não foi possível identificar o formato da imagem."
+                );
+            }
+
+            String nomeArquivo = UUID.randomUUID() + extensao;
+
+            Path pasta = Paths.get("uploads", "usuarios");
+
+            Files.createDirectories(pasta);
+
+            Path destino = pasta.resolve(nomeArquivo);
+
+            Files.copy(foto.getInputStream(), destino);
+
+            return "/uploads/usuarios/" + nomeArquivo;
+
+        } catch (IOException e) {
+            throw new IllegalStateException(
+                    "Não foi possível salvar a foto do usuário."
+            );
+        }
     }
 
     // RN003 - Validação do CPF

@@ -1,5 +1,4 @@
-
-import React, { useState, useEffect } from "react";
+import React, {useState, useEffect} from "react";
 import {
     Calendar,
     NavArrowRight,
@@ -7,17 +6,17 @@ import {
     MapPin,
     Clock,
 } from "iconoir-react";
-import { useNavigate } from "react-router-dom";
-import { Sidebar } from "../components/Sidebar";
-import { BottomNav } from "../components/BottomNav";
-import { Header } from "../components/Header";
+import {useNavigate} from "react-router-dom";
+import {Sidebar} from "../components/Sidebar";
+import {BottomNav} from "../components/BottomNav";
+import {Header} from "../components/Header";
 
 import {
     listarEventos,
     type EventoResponse,
 } from "../services/eventoService";
 
-import { inscreverEmEvento } from "../services/inscricaoEventoService";
+import {inscreverEmEvento} from "../services/inscricaoEventoService";
 
 export interface EventoDTO {
     id: string;
@@ -99,7 +98,8 @@ const Toast = ({
     }, [onClose]);
 
     return (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#571A00] text-[#FEE08A] px-6 py-3 rounded-full shadow-lg font-bold text-sm">
+        <div
+            className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#571A00] text-[#FEE08A] px-6 py-3 rounded-full shadow-lg font-bold text-sm">
             {message}
         </div>
     );
@@ -217,7 +217,7 @@ export const Eventos: React.FC = () => {
                 />
             )}
 
-            <Header onOpenSidebar={() => setIsSidebarOpen(true)} />
+            <Header onOpenSidebar={() => setIsSidebarOpen(true)}/>
 
             <Sidebar
                 isOpen={isSidebarOpen}
@@ -257,7 +257,7 @@ export const Eventos: React.FC = () => {
 
                 {/* Carregamento */}
                 {loading ? (
-                    <div className="h-40 bg-[#571A00]/10 animate-pulse rounded-2xl mb-8" />
+                    <div className="h-40 bg-[#571A00]/10 animate-pulse rounded-2xl mb-8"/>
                 ) : erroEventos ? (
                     <div className="bg-red-100 text-red-700 p-4 rounded-xl text-sm">
                         {erroEventos}
@@ -277,11 +277,13 @@ export const Eventos: React.FC = () => {
                                 <div className="flex-1">
 
                                     <div className="flex gap-2 mb-2">
-                                        <span className="bg-[#571A00] text-[#FFFDDD] text-[8px] font-bold px-2 py-0.5 rounded">
+                                        <span
+                                            className="bg-[#571A00] text-[#FFFDDD] text-[8px] font-bold px-2 py-0.5 rounded">
                                             DESTAQUE
                                         </span>
 
-                                        <span className="bg-white text-[#571A00] text-[8px] font-bold px-2 py-0.5 rounded">
+                                        <span
+                                            className="bg-white text-[#571A00] text-[8px] font-bold px-2 py-0.5 rounded">
                                             GRATUITO
                                         </span>
                                     </div>
@@ -326,11 +328,12 @@ export const Eventos: React.FC = () => {
                                             <div
                                                 key={ev.id}
                                                 onClick={() => setSelectedEvent(ev)}
-                                                style={{ backgroundColor: ev.corFundo }}
+                                                style={{backgroundColor: ev.corFundo}}
                                                 className="flex items-center p-4 rounded-2xl border border-[#571A00] transition-transform hover:-translate-y-0.5 active:scale-95 cursor-pointer"
                                             >
 
-                                                <div className="bg-[#571A00] text-[#FFFDDD] text-center p-2 rounded-xl mr-4 min-w-[50px]">
+                                                <div
+                                                    className="bg-[#571A00] text-[#FFFDDD] text-center p-2 rounded-xl mr-4 min-w-[50px]">
                                                     <div className="font-bold text-lg">
                                                         {dia}
                                                     </div>
@@ -341,7 +344,8 @@ export const Eventos: React.FC = () => {
                                                 </div>
 
                                                 <div className="flex-1">
-                                                    <span className="text-[8px] font-bold uppercase bg-white px-2 py-0.5 rounded-full border border-[#571A00]">
+                                                    <span
+                                                        className="text-[8px] font-bold uppercase bg-white px-2 py-0.5 rounded-full border border-[#571A00]">
                                                         {ev.tipo}
                                                     </span>
 
@@ -361,7 +365,7 @@ export const Eventos: React.FC = () => {
                                                             : "Esgotado"}
                                                     </span>
 
-                                                    <NavArrowRight className="w-5 h-5 ml-auto" />
+                                                    <NavArrowRight className="w-5 h-5 ml-auto"/>
                                                 </div>
 
                                             </div>
@@ -373,7 +377,7 @@ export const Eventos: React.FC = () => {
                         ) : !destaque ? (
                             <div className="bg-[#FEE08A]/50 border border-[#571A00]/20 rounded-2xl p-8 text-center">
 
-                                <Calendar className="w-10 h-10 mx-auto mb-3" />
+                                <Calendar className="w-10 h-10 mx-auto mb-3"/>
 
                                 <h2 className="font-serif font-bold text-lg mb-2">
                                     Nenhum evento disponível no momento
@@ -391,7 +395,7 @@ export const Eventos: React.FC = () => {
 
             </main>
 
-            <BottomNav />
+            <BottomNav/>
 
             {/* Modal de detalhes do evento */}
             {selectedEvent && (
@@ -409,10 +413,11 @@ export const Eventos: React.FC = () => {
                             onClick={() => setSelectedEvent(null)}
                             className="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#FEE08A] flex items-center justify-center cursor-pointer"
                         >
-                            <Xmark className="w-5 h-5" />
+                            <Xmark className="w-5 h-5"/>
                         </button>
 
-                        <span className="text-[10px] font-bold uppercase bg-[#FEE08A] px-2 py-0.5 rounded-full border border-[#571A00]">
+                        <span
+                            className="text-[10px] font-bold uppercase bg-[#FEE08A] px-2 py-0.5 rounded-full border border-[#571A00]">
                             {selectedEvent.tipo}
                         </span>
 
@@ -423,14 +428,14 @@ export const Eventos: React.FC = () => {
                         <div className="space-y-2 mb-6">
 
                             <div className="flex items-center gap-2">
-                                <MapPin className="w-4 h-4" />
+                                <MapPin className="w-4 h-4"/>
                                 <span className="text-sm">
                                     {selectedEvent.local}
                                 </span>
                             </div>
 
                             <div className="flex items-center gap-2">
-                                <Clock className="w-4 h-4" />
+                                <Clock className="w-4 h-4"/>
                                 <span className="text-sm">
                                     {selectedEvent.data} às {selectedEvent.hora}
                                 </span>
