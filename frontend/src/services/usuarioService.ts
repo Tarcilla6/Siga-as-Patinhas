@@ -1,6 +1,7 @@
-import { apiRequest} from "./api.ts";
 
-export interface UsuarioResponse{
+import { apiRequest } from "./api";
+
+export interface UsuarioResponse {
     id: string;
     nome: string;
     email: string;
@@ -12,7 +13,7 @@ export interface UsuarioResponse{
     dataCadastro: string;
 }
 
-export interface NovoCidadaoRequest{
+export interface NovoCidadaoRequest {
     nome: string;
     email: string;
     senha: string;
@@ -20,11 +21,29 @@ export interface NovoCidadaoRequest{
     cpf: string;
 }
 
-export async function cadastrarCidadao(
+
+export async function listarUsuarios(): Promise<UsuarioResponse[]> {
+    return apiRequest<UsuarioResponse[]>("/api/usuarios");
+}
+
+
+export async function buscarUsuarioPorId(id: string): Promise<UsuarioResponse> {
+    return apiRequest<UsuarioResponse>(`/api/usuarios/${id}`);
+}
+
+
+export async function cadastrarUsuario(
     dados: NovoCidadaoRequest
-): Promise<UsuarioResponse>{
+): Promise<UsuarioResponse> {
     return apiRequest<UsuarioResponse>("/api/usuarios", {
         method: "POST",
         body: JSON.stringify(dados),
+    });
+}
+
+
+export async function removerUsuario(id: string): Promise<void> {
+    return apiRequest<void>(`/api/usuarios/${id}`, {
+        method: "DELETE",
     });
 }
