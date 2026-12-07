@@ -1,15 +1,17 @@
+
 package br.com.sigaaspatinhas.backend.dto;
 
-// Corpo do POST /api/usuarios: recebe os dados para cadastro de usuário cidadão.
+import java.time.LocalDate;
 
-// Usado em UsuarioService.cadastrar(nome, email, senha, confirmarSenha, cpf).
-
-
+// DTO utilizado para representar os dados do cadastro de cidadão.
 public record NovoCidadaoRequest(
         String nome,
         String email,
         String senha,
         String confirmarSenha,
-        String cpf
+        String cpf,
+        LocalDate dataNascimento,
+        String telefone,
+        String cidade
 ) {
 }

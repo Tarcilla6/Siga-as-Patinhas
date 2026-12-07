@@ -1,3 +1,4 @@
+
 package br.com.sigaaspatinhas.backend.Service;
 
 import br.com.sigaaspatinhas.backend.exception.NaoEncontradoException;
@@ -13,7 +14,13 @@ import br.com.sigaaspatinhas.backend.Repository.InteresseRepository;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -21,7 +28,7 @@ import java.util.regex.Pattern;
 @Service
 public class UsuarioService {
 
-        private final UsuarioRepository usuarioRepository;
+    private final UsuarioRepository usuarioRepository;
     private final OngRepository ongRepository;
     private final ResponsavelRepository responsavelRepository;
     private final InteresseRepository interesseRepository;
@@ -41,17 +48,20 @@ public class UsuarioService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    // Listar usuários
     public List<UsuarioModel> listar() {
         return usuarioRepository.listarTodos();
     }
 
+    // Buscar usuário por ID
     public UsuarioModel buscarPorId(UUID id) {
         return usuarioRepository.buscarPorId(id)
                 .orElseThrow(() -> new NaoEncontradoException(
                         "Usuário não encontrado."
                 ));
     }
-    
+
+    // Remover usuário
     public void remover(UUID id) {
         buscarPorId(id);
 
@@ -75,12 +85,17 @@ public class UsuarioService {
     }
 
     // RN001, RN002, RN003, RN005, RN006 e RN008
+    // Cadastro de cidadão com foto
     public UsuarioModel cadastrar(
             String nome,
             String email,
             String senha,
             String confirmarSenha,
-            String cpf) {
+            String cpf,
+            LocalDate dataNascimento,
+            String telefone,
+            String cidade,
+            MultipartFile foto) {
 
         if (nome == null || nome.isBlank()) {
             throw new IllegalArgumentException("O nome é obrigatório.");
@@ -113,17 +128,25 @@ public class UsuarioService {
         }
 
         if (senha.length() < 8) {
-            throw new IllegalArgumentException("A senha deve possuir pelo menos 8 caracteres.");
+            throw new IllegalArgumentException(
+                    "A senha deve possuir pelo menos 8 caracteres."
+            );
         }
 
-        if (cpf != null && !cpf.isBlank()) {
-            cpf = cpf.replaceAll("[^0-9]", "");
-
-            if (!cpfValido(cpf)) {
-                throw new IllegalArgumentException("CPF inválido.");
-            }
-        } else {
+        if (cpf == null || cpf.isBlank()) {
             throw new IllegalArgumentException("O CPF é obrigatório.");
+        }
+
+        cpf = cpf.replaceAll("[^0-9]", "");
+
+        if (!cpfValido(cpf)) {
+            throw new IllegalArgumentException("CPF inválido.");
+        }
+
+        if (dataNascimento != null && dataNascimento.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException(
+                    "A data de nascimento não pode ser futura."
+            );
         }
 
         UsuarioModel usuario = new UsuarioModel(
@@ -134,8 +157,67 @@ public class UsuarioService {
         );
 
         usuario.setCpf(cpf);
+        usuario.setDataNascimento(dataNascimento);
+        usuario.setTelefone(telefone);
+        usuario.setCidade(cidade);
+
+        // Salva a foto, caso tenha sido enviada
+        if (foto != null && !foto.isEmpty()) {
+            String fotoUrl = salvarFoto(foto);
+            usuario.setFotoUrl(fotoUrl);
+        }
 
         return usuarioRepository.salvar(usuario);
+    }
+
+    // Salvar foto no armazenamento local
+    private String salvarFoto(MultipartFile foto) {
+
+        if (foto.getSize() > 5 * 1024 * 1024) {
+            throw new IllegalArgumentException(
+                    "A imagem deve possuir no máximo 5 MB."
+            );
+        }
+
+        String tipo = foto.getContentType();
+
+        String extensao;
+
+        if ("image/jpeg".equals(tipo)) {
+            extensao = ".jpg";
+        } else if ("image/png".equals(tipo)) {
+            extensao = ".png";
+        } else if ("image/webp".equals(tipo)) {
+            extensao = ".webp";
+        } else {
+            throw new IllegalArgumentException(
+                    "Formato de imagem inválido. Envie JPG, PNG ou WEBP."
+            );
+        }
+
+        try {
+            Path diretorio = Path.of("uploads", "usuarios");
+
+            Files.createDirectories(diretorio);
+
+            String nomeArquivo = UUID.randomUUID() + extensao;
+
+            Path caminhoArquivo = diretorio.resolve(nomeArquivo);
+
+            Files.copy(
+                    foto.getInputStream(),
+                    caminhoArquivo,
+                    StandardCopyOption.REPLACE_EXISTING
+            );
+
+            return "/uploads/usuarios/" + nomeArquivo;
+
+        } catch (IOException e) {
+            throw new IllegalStateException(
+                    "Não foi possível salvar a foto do usuário.",
+                    e
+            );
+        }
     }
 
     // RN003 - Validação do CPF
@@ -198,7 +280,9 @@ public class UsuarioService {
             String cpf) {
 
         UsuarioModel usuario = usuarioRepository.buscarPorId(id)
-                .orElseThrow(() -> new NaoEncontradoException("Usuário não encontrado."));
+                .orElseThrow(() -> new NaoEncontradoException(
+                        "Usuário não encontrado."
+                ));
 
         if (nome == null || nome.isBlank()) {
             throw new IllegalArgumentException("O nome é obrigatório.");
@@ -246,14 +330,18 @@ public class UsuarioService {
             String confirmarSenha) {
 
         UsuarioModel usuario = usuarioRepository.buscarPorId(id)
-                .orElseThrow(() -> new NaoEncontradoException("Usuário não encontrado."));
+                .orElseThrow(() -> new NaoEncontradoException(
+                        "Usuário não encontrado."
+                ));
 
         if (!passwordEncoder.matches(senhaAtual, usuario.getSenhaHash())) {
             throw new IllegalArgumentException("Senha atual incorreta.");
         }
 
         if (novaSenha == null || novaSenha.length() < 8) {
-            throw new IllegalArgumentException("A nova senha deve possuir pelo menos 8 caracteres.");
+            throw new IllegalArgumentException(
+                    "A nova senha deve possuir pelo menos 8 caracteres."
+            );
         }
 
         if (!novaSenha.equals(confirmarSenha)) {
@@ -274,7 +362,9 @@ public class UsuarioService {
 
         UsuarioModel usuario = usuarioRepository
                 .buscarPorEmail(email.trim().toLowerCase())
-                .orElseThrow(() -> new IllegalArgumentException("Usuário ou senha inválidos."));
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Usuário ou senha inválidos."
+                ));
 
         if (!usuario.isAtivo()) {
             throw new IllegalStateException("Esta conta está desativada.");
@@ -291,10 +381,14 @@ public class UsuarioService {
     public ResponsavelModel verificarResponsavel(UUID id) {
 
         ResponsavelModel responsavel = responsavelRepository.buscarPorId(id)
-                .orElseThrow(() -> new NaoEncontradoException("Responsável não encontrado."));
+                .orElseThrow(() -> new NaoEncontradoException(
+                        "Responsável não encontrado."
+                ));
 
         if (!responsavel.isVerificado()) {
-            throw new IllegalStateException("Responsável ainda não foi autorizado.");
+            throw new IllegalStateException(
+                    "Responsável ainda não foi autorizado."
+            );
         }
 
         return responsavel;
@@ -303,9 +397,9 @@ public class UsuarioService {
     // RN010 - Consulta de autorização da ONG
     public OngModel consultarOng(UUID id) {
 
-        OngModel ong = ongRepository.buscarPorId(id)
-                .orElseThrow(() -> new NaoEncontradoException("ONG não encontrada."));
-
-        return ong;
+        return ongRepository.buscarPorId(id)
+                .orElseThrow(() -> new NaoEncontradoException(
+                        "ONG não encontrada."
+                ));
     }
 }

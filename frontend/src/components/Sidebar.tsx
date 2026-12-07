@@ -15,11 +15,15 @@ import {
     NavArrowRight,
 } from "iconoir-react";
 
+const API_URL =
+    import.meta.env.VITE_API_URL || "http://localhost:8080";
+
 interface UsuarioLogado {
     id: string;
     nome: string;
     email?: string;
     perfil?: string;
+    fotoUrl?: string | null;
 }
 
 interface SidebarProps {
@@ -49,6 +53,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
     const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
     const [toastMessage, setToastMessage] = useState<string | null>(null);
+    const [erroFoto, setErroFoto] = useState(false);
 
     // Atualiza os dados do usuário quando a Sidebar é aberta
     useEffect(() => {
@@ -67,6 +72,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
             setUsuario(null);
         }
     }, [isOpen]);
+
+    const fotoCompleta = usuario?.fotoUrl
+        ? `${API_URL.replace(/\/$/, "")}${usuario.fotoUrl}`
+        : null;
+
+    // Reinicia o erro quando a foto do usuário mudar
+    useEffect(() => {
+        setErroFoto(false);
+    }, [fotoCompleta]);
 
     const showToast = (msg: string) => {
         setToastMessage(msg);
@@ -167,9 +181,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     {/* Profile Section */}
                     <div className="flex flex-col mb-8">
                         <div className="flex items-center space-x-4 mb-4">
-                            {/* Avatar com iniciais */}
-                            <div className="w-16 h-16 rounded-full bg-[#571A00] text-[#FFFDDD] flex items-center justify-center text-xl font-bold shrink-0">
-                                {iniciais}
+                            {/* Avatar com foto ou iniciais */}
+                            <div className="w-16 h-16 rounded-full bg-[#571A00] text-[#FFFDDD] flex items-center justify-center text-xl font-bold shrink-0 overflow-hidden">
+                                {fotoCompleta && !erroFoto ? (
+                                    <img
+                                        src={fotoCompleta}
+                                        alt={`Foto de ${nomeUsuario}`}
+                                        className="w-full h-full object-cover"
+                                        onError={() => setErroFoto(true)}
+                                    />
+                                ) : (
+                                    iniciais
+                                )}
                             </div>
 
                             <div className="min-w-0">
@@ -204,8 +227,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                         <Icon className="w-6 h-6 text-marrom" />
 
                                         <span className="font-corpo font-medium text-marrom">
-                      {item.label}
-                    </span>
+                                            {item.label}
+                                        </span>
                                     </div>
 
                                     <NavArrowRight className="w-5 h-5 text-marrom opacity-0 group-hover:opacity-100 transition-opacity" />

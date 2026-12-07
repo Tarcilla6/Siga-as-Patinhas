@@ -1,3 +1,4 @@
+
 import React, {
     useCallback,
     useEffect,
@@ -5,12 +6,13 @@ import React, {
     useState,
 } from "react";
 
-import {useNavigate} from "react-router-dom";
-import {Search, Heart} from "iconoir-react";
+import { useNavigate } from "react-router-dom";
+import { Search, Heart } from "iconoir-react";
 
-import {Header} from "../components/Header";
-import {Sidebar} from "../components/Sidebar";
-import {BottomNav} from "../components/BottomNav";
+import ErrorAlert from "../components/ErrorAlert";
+import { Header } from "../components/Header";
+import { Sidebar } from "../components/Sidebar";
+import { BottomNav } from "../components/BottomNav";
 
 import {
     listarAnimaisDisponiveis,
@@ -94,25 +96,26 @@ export const Adocao: React.FC = () => {
      * Busca os animais disponíveis no backend.
      *
      * mostrarCarregamento = true:
-     * Exibe a mensagem de carregamento na primeira busca
+     * Exibe carregamento na primeira busca
      * ou quando o usuário tenta novamente.
      *
      * mostrarCarregamento = false:
-     * Atualiza os dados silenciosamente, sem esconder
-     * os animais que já estão aparecendo na tela.
+     * Atualiza os dados silenciosamente.
      */
     const carregarAnimais = useCallback(
         async (mostrarCarregamento = false) => {
             try {
                 if (mostrarCarregamento) {
                     setCarregando(true);
+                    setErro(null);
                 }
 
                 const dados = await listarAnimaisDisponiveis();
 
                 setAnimais(dados);
                 setErro(null);
-            } catch (error) {
+
+            } catch (error: unknown) {
                 console.error("Erro ao carregar animais:", error);
 
                 // Só exibe o erro na busca inicial ou em uma tentativa manual.
@@ -120,16 +123,17 @@ export const Adocao: React.FC = () => {
                     setErro(
                         error instanceof Error
                             ? error.message
-                            : "Não foi possível carregar os animais.",
+                            : "Não foi possível carregar os animais."
                     );
                 }
+
             } finally {
                 if (mostrarCarregamento) {
                     setCarregando(false);
                 }
             }
         },
-        [],
+        []
     );
 
     /*
@@ -155,7 +159,7 @@ export const Adocao: React.FC = () => {
 
         document.addEventListener(
             "visibilitychange",
-            atualizarAoVoltar,
+            atualizarAoVoltar
         );
 
         // Limpa os eventos e o intervalo ao sair da página.
@@ -164,12 +168,12 @@ export const Adocao: React.FC = () => {
 
             window.removeEventListener(
                 "focus",
-                atualizarAoVoltar,
+                atualizarAoVoltar
             );
 
             document.removeEventListener(
                 "visibilitychange",
-                atualizarAoVoltar,
+                atualizarAoVoltar
             );
         };
     }, [carregarAnimais]);
@@ -179,7 +183,7 @@ export const Adocao: React.FC = () => {
         setFavoritos((prev) =>
             prev.includes(id)
                 ? prev.filter((favorito) => favorito !== id)
-                : [...prev, id],
+                : [...prev, id]
         );
     };
 
@@ -192,7 +196,7 @@ export const Adocao: React.FC = () => {
         // Mostra somente os favoritos, quando selecionado.
         if (showFavoritos) {
             filtrados = filtrados.filter((animal) =>
-                favoritos.includes(animal.id),
+                favoritos.includes(animal.id)
             );
         }
 
@@ -229,8 +233,8 @@ export const Adocao: React.FC = () => {
         // Aplica a pesquisa pelo nome ou espécie.
         return filtrados.filter((animal) =>
             normalizar(animal.nome + animal.especie).includes(
-                normalizar(searchTerm),
-            ),
+                normalizar(searchTerm)
+            )
         );
     }, [
         animais,
@@ -242,6 +246,7 @@ export const Adocao: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-[#FFFDF2] flex flex-col">
+
             <Header
                 onOpenSidebar={() => setIsSidebarOpen(true)}
             />
@@ -264,10 +269,11 @@ export const Adocao: React.FC = () => {
                             className="w-full bg-white border border-[#571A00] rounded-full py-3 px-12 outline-none text-[#571A00]"
                         />
 
-                        <Search className="absolute left-4 top-3.5 text-[#571A00]"/>
+                        <Search className="absolute left-4 top-3.5 text-[#571A00]" />
                     </div>
 
                     <button
+                        type="button"
                         onClick={() => setShowFavoritos(!showFavoritos)}
                         className={`px-4 py-2 rounded-full font-bold text-sm border border-[#571A00] ${
                             showFavoritos
@@ -292,6 +298,7 @@ export const Adocao: React.FC = () => {
                     ].map((f) => (
                         <button
                             key={f}
+                            type="button"
                             onClick={() => setFiltro(f)}
                             className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border ${
                                 filtro === f
@@ -311,23 +318,24 @@ export const Adocao: React.FC = () => {
                     </p>
                 )}
 
-                {/* Mensagem de erro */}
+                {/* Alerta de erro compartilhado */}
                 {!carregando && erro && (
-                    <div className="text-center py-12">
-                        <p className="text-[#571A00] mb-4">
-                            Não foi possível carregar os animais.
-                        </p>
+                    <div className="py-8">
+                        <ErrorAlert
+                            message={erro}
+                            onClose={() => setErro(null)}
+                        />
 
-                        <p className="text-sm text-red-700">
-                            {erro}
-                        </p>
-
-                        <button
-                            onClick={() => carregarAnimais(true)}
-                            className="mt-4 bg-[#571A00] text-white px-5 py-2 rounded-full"
-                        >
-                            Tentar novamente
-                        </button>
+                        <div className="text-center">
+                            <button
+                                type="button"
+                                onClick={() => carregarAnimais(true)}
+                                disabled={carregando}
+                                className="mt-2 bg-[#571A00] text-white px-5 py-2 rounded-full hover:bg-[#683117] transition-colors disabled:opacity-60"
+                            >
+                                Tentar novamente
+                            </button>
+                        </div>
                     </div>
                 )}
 
@@ -366,18 +374,23 @@ export const Adocao: React.FC = () => {
                                                     className="w-full h-full object-cover rounded-xl"
                                                 />
                                             ) : (
-                                                <div
-                                                    className="w-full h-full rounded-xl bg-[#FEE08A] flex items-center justify-center text-[#571A00] text-xs text-center">
+                                                <div className="w-full h-full rounded-xl bg-[#FEE08A] flex items-center justify-center text-[#571A00] text-xs text-center">
                                                     Sem foto
                                                 </div>
                                             )}
 
                                             <button
+                                                type="button"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     toggleFavorito(animal.id);
                                                 }}
                                                 className="absolute top-1 right-1 bg-[#FFFDF2] p-1.5 rounded-full border border-[#571A00]"
+                                                aria-label={
+                                                    favoritos.includes(animal.id)
+                                                        ? "Remover dos favoritos"
+                                                        : "Adicionar aos favoritos"
+                                                }
                                             >
                                                 <Heart
                                                     className={`w-4 h-4 ${
@@ -391,7 +404,7 @@ export const Adocao: React.FC = () => {
 
                                         {/* Informações do animal */}
                                         <div className="flex flex-col gap-1 flex-1">
-                                            <div className="flex items-center justify-between">
+                                            <div className="flex items-center justify-between gap-2">
                                                 <h3 className="font-serif font-bold text-[#571A00] text-xl">
                                                     {animal.nome}
                                                 </h3>
@@ -405,8 +418,8 @@ export const Adocao: React.FC = () => {
                                                                 : "#AFCFFE",
                                                     }}
                                                 >
-                          {status}
-                        </span>
+                                                    {status}
+                                                </span>
                                             </div>
 
                                             <p className="text-[#571A00] text-xs">
@@ -417,6 +430,7 @@ export const Adocao: React.FC = () => {
                                             </p>
 
                                             <button
+                                                type="button"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     navigate(`/animal/${animal.id}`);
@@ -433,7 +447,9 @@ export const Adocao: React.FC = () => {
                     )}
             </main>
 
-            <BottomNav/>
+            <BottomNav />
         </div>
     );
 };
+
+export default Adocao;
