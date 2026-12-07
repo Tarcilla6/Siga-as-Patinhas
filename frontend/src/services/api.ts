@@ -1,4 +1,3 @@
-
 const API_URL =
     import.meta.env.VITE_API_URL || "http://localhost:8080";
 
@@ -6,11 +5,8 @@ export async function apiRequest<T>(
     endpoint: string,
     options: RequestInit = {},
 ): Promise<T> {
-
     const headers = new Headers(options.headers);
 
-    // FormData precisa que o navegador defina o Content-Type
-    // com o boundary correto.
     const isFormData = options.body instanceof FormData;
 
     if (!isFormData && !headers.has("Content-Type")) {
@@ -31,7 +27,6 @@ export async function apiRequest<T>(
         if (resposta) {
             try {
                 const dados = JSON.parse(resposta);
-
                 mensagem =
                     dados.erro ||
                     dados.mensagem ||
