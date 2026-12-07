@@ -42,16 +42,26 @@ public class UsuarioController {
         return ResponseEntity.ok(UsuarioResponse.de(usuario));
     }
 
-    @PostMapping
-    public ResponseEntity<UsuarioResponse> cadastrar(@RequestBody NovoCidadaoRequest request) {
+    @PostMapping(consumes = "multipart/form-data")
+    public ResponseEntity<UsuarioResponse> cadastrar(
+            @org.springframework.web.bind.annotation.ModelAttribute
+            NovoCidadaoRequest request
+    ) {
         UsuarioModel usuario = usuarioService.cadastrar(
                 request.nome(),
                 request.email(),
                 request.senha(),
                 request.confirmarSenha(),
-                request.cpf()
+                request.cpf(),
+                request.dataNascimento(),
+                request.telefone(),
+                request.cidade(),
+                request.foto()
         );
-        return ResponseEntity.status(HttpStatus.CREATED).body(UsuarioResponse.de(usuario));
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(UsuarioResponse.de(usuario));
     }
 
     @PostMapping("/login")

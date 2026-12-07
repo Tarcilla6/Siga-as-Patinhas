@@ -2,7 +2,7 @@ import React from "react";
 import {Xmark} from "iconoir-react";
 
 interface ErrorAlertProps {
-    message: string;
+    message: string | null;
     onClose?: () => void;
 }
 
