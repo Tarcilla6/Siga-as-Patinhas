@@ -39,18 +39,30 @@ public class UsuarioController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<UsuarioResponse> cadastrar(
-            @ModelAttribute NovoCidadaoRequest request
+            @RequestParam("nome") String nome,
+            @RequestParam("email") String email,
+            @RequestParam("senha") String senha,
+            @RequestParam("confirmarSenha") String confirmarSenha,
+            @RequestParam("cpf") String cpf,
+            @RequestParam(value = "dataNascimento", required = false)
+            java.time.LocalDate dataNascimento,
+            @RequestParam(value = "telefone", required = false)
+            String telefone,
+            @RequestParam(value = "cidade", required = false)
+            String cidade,
+            @RequestParam(value = "foto", required = false)
+            org.springframework.web.multipart.MultipartFile foto
     ) {
         UsuarioModel usuario = usuarioService.cadastrar(
-                request.nome(),
-                request.email(),
-                request.senha(),
-                request.confirmarSenha(),
-                request.cpf(),
-                request.dataNascimento(),
-                request.telefone(),
-                request.cidade(),
-                request.foto()
+                nome,
+                email,
+                senha,
+                confirmarSenha,
+                cpf,
+                dataNascimento,
+                telefone,
+                cidade,
+                foto
         );
 
         return ResponseEntity

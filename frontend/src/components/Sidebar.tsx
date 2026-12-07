@@ -1,6 +1,5 @@
-
-import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, {useEffect, useState} from "react";
+import {useNavigate} from "react-router-dom";
 import {
     Xmark,
     User,
@@ -16,7 +15,8 @@ import {
 } from "iconoir-react";
 
 const API_URL =
-    import.meta.env.VITE_API_URL || "http://localhost:8080";
+    (import.meta.env.VITE_API_URL || "http://localhost:8080")
+        .replace(/\/$/, "");
 
 interface UsuarioLogado {
     id: string;
@@ -117,15 +117,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
     };
 
     const menuItems = [
-        { icon: User, label: "Perfil Pessoal", path: "/perfil" },
-        { icon: EditPencil, label: "Editar meu perfil", path: "/editar-perfil" },
-        { icon: Settings, label: "Configurações", path: "/configuracoes" },
-        { icon: Accessibility, label: "Acessibilidade", path: "/acessibilidade" },
-        { icon: ShieldCheck, label: "Privacidade", path: "/privacidade" },
-        { icon: ChatBubble, label: "FAQ", path: "/faq" },
-        { icon: HelpCircle, label: "Suporte", path: "/suporte" },
-        { icon: RefreshDouble, label: "Trocar de conta" },
-        { icon: LogOut, label: "Sair" },
+        {icon: User, label: "Perfil Pessoal", path: "/perfil"},
+        {icon: EditPencil, label: "Editar meu perfil", path: "/editar-perfil"},
+        {icon: Settings, label: "Configurações", path: "/configuracoes"},
+        {icon: Accessibility, label: "Acessibilidade", path: "/acessibilidade"},
+        {icon: ShieldCheck, label: "Privacidade", path: "/privacidade"},
+        {icon: ChatBubble, label: "FAQ", path: "/faq"},
+        {icon: HelpCircle, label: "Suporte", path: "/suporte"},
+        {icon: RefreshDouble, label: "Trocar de conta"},
+        {icon: LogOut, label: "Sair"},
     ];
 
     // Gera as iniciais usando as duas primeiras palavras do nome
@@ -140,11 +140,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
     const nomeUsuario = usuario?.nome || "Usuário";
     const perfilUsuario = usuario?.perfil || perfilAtivo || "Cidadão";
+    const fotoCompleta = usuario?.fotoUrl
+        ? `${API_URL}${usuario.fotoUrl}`
+        : null;
+
+    const [erroFoto, setErroFoto] = useState(false);
+
+    useEffect(() => {
+        setErroFoto(false);
+    }, [fotoCompleta]);
 
     return (
         <>
             {toastMessage && (
-                <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[60] bg-[#571A00] text-[#FEE08A] border border-[#FEE08A] px-6 py-3 rounded-full shadow-xl font-bold text-sm text-center animate-fade-in-out transition-all duration-300 ease-out">
+                <div
+                    className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[60] bg-[#571A00] text-[#FEE08A] border border-[#FEE08A] px-6 py-3 rounded-full shadow-xl font-bold text-sm text-center animate-fade-in-out transition-all duration-300 ease-out">
                     {toastMessage}
                 </div>
             )}
@@ -174,14 +184,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             onClick={onClose}
                             className="p-2 rounded-full hover:bg-marrom/10 transition-colors"
                         >
-                            <Xmark className="w-6 h-6 text-marrom" />
+                            <Xmark className="w-6 h-6 text-marrom"/>
                         </button>
                     </div>
 
                     {/* Profile Section */}
                     <div className="flex flex-col mb-8">
                         <div className="flex items-center space-x-4 mb-4">
-                            {/* Avatar com foto ou iniciais */}
+                            {/* Avatar com as foto dos usuários */}
                             <div className="w-16 h-16 rounded-full bg-[#571A00] text-[#FFFDDD] flex items-center justify-center text-xl font-bold shrink-0 overflow-hidden">
                                 {fotoCompleta && !erroFoto ? (
                                     <img
@@ -224,14 +234,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                     }`}
                                 >
                                     <div className="flex items-center space-x-4">
-                                        <Icon className="w-6 h-6 text-marrom" />
+                                        <Icon className="w-6 h-6 text-marrom"/>
 
                                         <span className="font-corpo font-medium text-marrom">
                                             {item.label}
                                         </span>
                                     </div>
 
-                                    <NavArrowRight className="w-5 h-5 text-marrom opacity-0 group-hover:opacity-100 transition-opacity" />
+                                    <NavArrowRight
+                                        className="w-5 h-5 text-marrom opacity-0 group-hover:opacity-100 transition-opacity"/>
                                 </button>
                             );
                         })}
@@ -249,7 +260,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {/* Modal de confirmação de saída */}
             {isLogoutModalOpen && (
                 <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-6">
-                    <div className="bg-[#FFFDF2] border-2 border-[#571A00] p-6 rounded-3xl max-w-sm w-full text-center shadow-xl">
+                    <div
+                        className="bg-[#FFFDF2] border-2 border-[#571A00] p-6 rounded-3xl max-w-sm w-full text-center shadow-xl">
                         <h2 className="font-destaque text-2xl font-bold text-[#571A00] mb-2">
                             Deseja realmente sair?
                         </h2>

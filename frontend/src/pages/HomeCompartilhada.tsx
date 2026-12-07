@@ -9,9 +9,9 @@ import {
 } from "iconoir-react";
 import { useNavigate } from "react-router-dom";
 
-import { Sidebar } from "../components/Sidebar";
-import { BottomNav } from "../components/BottomNav";
-import { Header } from "../components/Header";
+import {Sidebar} from "../components/Sidebar";
+import {BottomNav} from "../components/BottomNav";
+import {Header} from "../components/Header";
 import ErrorAlert from "../components/ErrorAlert";
 
 import {
@@ -259,7 +259,8 @@ const HomeCompartilhada: React.FC = () => {
 
                     </div>
 
-                    <div className="bg-[#FEE08A] p-4 rounded-2xl mt-4 flex items-center justify-between border border-[#571A00]">
+                    <div
+                        className="bg-[#FEE08A] p-4 rounded-2xl mt-4 flex items-center justify-between border border-[#571A00]">
 
                         <p className="text-[#571A00] font-medium text-xs max-w-[70%]">
                             A base é compartilhada por Cidadão, ONG e Governo.
@@ -279,7 +280,7 @@ const HomeCompartilhada: React.FC = () => {
                 {/* Cards de ação */}
                 <section className="grid grid-cols-3 gap-3 mb-8">
 
-                    {acoes.map(({ label, icon: Icon, action }) => (
+                    {acoes.map(({label, icon: Icon, action}) => (
                         <button
                             key={label}
                             onClick={action}
@@ -405,7 +406,8 @@ const HomeCompartilhada: React.FC = () => {
                                                     </p>
                                                 )}
 
-                                                <span className="bg-[#FEE08A] text-[#571A00] text-[9px] px-2 py-0.5 rounded-full w-fit font-bold uppercase">
+                                                <span
+                                                    className="bg-[#FEE08A] text-[#571A00] text-[9px] px-2 py-0.5 rounded-full w-fit font-bold uppercase">
                                                     {STATUS_LABEL[animal.status] ?? animal.status}
                                                 </span>
 
@@ -473,7 +475,7 @@ const HomeCompartilhada: React.FC = () => {
 
                             </div>
 
-                            <NavArrowRight className="text-[#571A00] w-6 h-6" />
+                            <NavArrowRight className="text-[#571A00] w-6 h-6"/>
 
                         </div>
 
@@ -503,7 +505,7 @@ const HomeCompartilhada: React.FC = () => {
                             </p>
                         </div>
 
-                        <NavArrowRight className="text-[#571A00]" />
+                        <NavArrowRight className="text-[#571A00]"/>
 
                     </div>
 
