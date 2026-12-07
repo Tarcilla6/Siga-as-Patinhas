@@ -1,4 +1,5 @@
 import React, {useState, useEffect} from "react";
+import ErrorAlert from "../components/ErrorAlert";
 import {
     Calendar,
     NavArrowRight,
@@ -134,11 +135,13 @@ export const Eventos: React.FC = () => {
     const [destaque, setDestaque] = useState<EventoDTO | null>(null);
     const [eventos, setEventos] = useState<EventoDTO[]>([]);
     const [erroEventos, setErroEventos] = useState("");
+    const [erroInscricao, setErroInscricao] = useState("");
 
     const filters = [
         "TODOS",
         "CASTRAÇÃO",
         "VACINAÇÃO",
+        "PALESTRA",
         "ADOÇÃO",
         "OUTRAS",
     ];
@@ -155,7 +158,12 @@ export const Eventos: React.FC = () => {
             setEventos(resultado.eventos);
         } catch (error) {
             console.error("Erro ao carregar eventos:", error);
-            setErroEventos("Não foi possível carregar os eventos.");
+
+            setErroEventos(
+                error instanceof Error
+                    ? error.message
+                    : "Não foi possível carregar os eventos."
+            );
         } finally {
             setLoading(false);
         }
@@ -183,6 +191,8 @@ export const Eventos: React.FC = () => {
         }
 
         try {
+            setErroInscricao("");
+
             const usuario = JSON.parse(usuarioSalvo);
 
             if (!usuario.id) {
@@ -199,7 +209,7 @@ export const Eventos: React.FC = () => {
         } catch (error) {
             console.error("Erro ao realizar inscrição:", error);
 
-            setToast(
+            setErroInscricao(
                 error instanceof Error
                     ? error.message
                     : "Não foi possível confirmar sua presença."
@@ -216,6 +226,11 @@ export const Eventos: React.FC = () => {
                     onClose={() => setToast(null)}
                 />
             )}
+
+            <ErrorAlert
+                message={erroInscricao}
+                onClose={() => setErroInscricao("")}
+            />
 
             <Header onOpenSidebar={() => setIsSidebarOpen(true)}/>
 
@@ -259,9 +274,10 @@ export const Eventos: React.FC = () => {
                 {loading ? (
                     <div className="h-40 bg-[#571A00]/10 animate-pulse rounded-2xl mb-8"/>
                 ) : erroEventos ? (
-                    <div className="bg-red-100 text-red-700 p-4 rounded-xl text-sm">
-                        {erroEventos}
-                    </div>
+                    <ErrorAlert
+                        message={erroEventos}
+                        onClose={() => setErroEventos("")}
+                    />
                 ) : (
                     <>
                         {/* Evento em destaque */}
