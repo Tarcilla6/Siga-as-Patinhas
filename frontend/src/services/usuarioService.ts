@@ -21,18 +21,18 @@ export interface NovoCidadaoRequest {
     cpf: string;
 }
 
-
 export async function listarUsuarios(): Promise<UsuarioResponse[]> {
     return apiRequest<UsuarioResponse[]>("/api/usuarios");
 }
 
-
-export async function buscarUsuarioPorId(id: string): Promise<UsuarioResponse> {
+export async function buscarUsuarioPorId(
+    id: string
+): Promise<UsuarioResponse> {
     return apiRequest<UsuarioResponse>(`/api/usuarios/${id}`);
 }
 
-
-export async function cadastrarUsuario(
+// Cadastro de cidadão
+export async function cadastrarCidadao(
     dados: NovoCidadaoRequest
 ): Promise<UsuarioResponse> {
     return apiRequest<UsuarioResponse>("/api/usuarios", {
@@ -41,6 +41,8 @@ export async function cadastrarUsuario(
     });
 }
 
+// Mantém compatibilidade com possíveis outros arquivos
+export const cadastrarUsuario = cadastrarCidadao;
 
 export async function removerUsuario(id: string): Promise<void> {
     return apiRequest<void>(`/api/usuarios/${id}`, {
