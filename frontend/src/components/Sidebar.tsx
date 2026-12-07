@@ -53,6 +53,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
     const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
     const [toastMessage, setToastMessage] = useState<string | null>(null);
+    const [erroFoto, setErroFoto] = useState(false);
 
     // Atualiza os dados do usuário quando a Sidebar é aberta
     useEffect(() => {
@@ -71,6 +72,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
             setUsuario(null);
         }
     }, [isOpen]);
+
+    const fotoCompleta = usuario?.fotoUrl
+        ? `${API_URL.replace(/\/$/, "")}${usuario.fotoUrl}`
+        : null;
+
+    // Reinicia o erro quando a foto do usuário mudar
+    useEffect(() => {
+        setErroFoto(false);
+    }, [fotoCompleta]);
 
     const showToast = (msg: string) => {
         setToastMessage(msg);
@@ -227,8 +237,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                         <Icon className="w-6 h-6 text-marrom"/>
 
                                         <span className="font-corpo font-medium text-marrom">
-                      {item.label}
-                    </span>
+                                            {item.label}
+                                        </span>
                                     </div>
 
                                     <NavArrowRight

@@ -1,4 +1,5 @@
-import React, {useCallback, useEffect, useState} from "react";
+
+import React, { useCallback, useEffect, useState } from "react";
 import {
     Heart,
     WarningTriangle,
@@ -6,7 +7,7 @@ import {
     User,
     NavArrowRight,
 } from "iconoir-react";
-import {useNavigate} from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import {Sidebar} from "../components/Sidebar";
 import {BottomNav} from "../components/BottomNav";
@@ -45,8 +46,7 @@ const Toast = ({
     }, [onClose]);
 
     return (
-        <div
-            className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-[#571A00] text-[#FEE08A] border border-[#FEE08A] px-6 py-3 rounded-full shadow-xl font-bold text-sm text-center animate-fade-in-out">
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-[#571A00] text-[#FEE08A] border border-[#FEE08A] px-6 py-3 rounded-full shadow-xl font-bold text-sm text-center animate-fade-in-out">
             {message}
         </div>
     );
@@ -128,7 +128,7 @@ const HomeCompartilhada: React.FC = () => {
 
     // Exibe mensagens temporárias.
     const mostrarToast = (message: string) => {
-        setToast({message, key: Date.now()});
+        setToast({ message, key: Date.now() });
     };
 
     // Função estável para fechar o Toast.
@@ -250,7 +250,7 @@ const HomeCompartilhada: React.FC = () => {
                         </h1>
 
                         <div className="flex items-center gap-2 bg-[#AFCFFE] px-3 py-1.5 rounded-full">
-                            <User className="w-4 h-4 text-[#571A00]"/>
+                            <User className="w-4 h-4 text-[#571A00]" />
 
                             <span className="text-xs font-bold text-[#571A00]">
                                 {perfilFormatado}
@@ -286,7 +286,7 @@ const HomeCompartilhada: React.FC = () => {
                             onClick={action}
                             className="bg-[#FEE08A] border border-[#571A00] p-4 rounded-2xl text-[#571A00] font-bold text-sm text-center flex flex-col items-center gap-2 transition-transform hover:-translate-y-0.5 active:scale-95 cursor-pointer"
                         >
-                            <Icon className="w-6 h-6"/>
+                            <Icon className="w-6 h-6" />
                             {label}
                         </button>
                     ))}
@@ -363,8 +363,7 @@ const HomeCompartilhada: React.FC = () => {
                                                     className="w-16 h-16 object-cover object-center rounded-xl"
                                                 />
                                             ) : (
-                                                <div
-                                                    className="w-16 h-16 rounded-xl bg-[#FEE08A] flex items-center justify-center text-[#571A00] text-xs">
+                                                <div className="w-16 h-16 rounded-xl bg-[#FEE08A] flex items-center justify-center text-[#571A00] text-xs">
                                                     Sem foto
                                                 </div>
                                             )}
@@ -493,7 +492,7 @@ const HomeCompartilhada: React.FC = () => {
                     >
 
                         <div className="bg-[#571A00] p-2 rounded-xl text-[#FFFDDD]">
-                            <WarningTriangle className="w-5 h-5"/>
+                            <WarningTriangle className="w-5 h-5" />
                         </div>
 
                         <div className="flex-grow">
@@ -539,7 +538,7 @@ const HomeCompartilhada: React.FC = () => {
             </main>
 
             {/* Navbar inferior */}
-            <BottomNav/>
+            <BottomNav />
 
             <style>{`
                 @keyframes fade-in-out {
