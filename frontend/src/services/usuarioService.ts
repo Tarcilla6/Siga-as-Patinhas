@@ -35,10 +35,11 @@ export async function buscarUsuarioPorId(
     return apiRequest<UsuarioResponse>(`/api/usuarios/${id}`);
 }
 
-// Cadastro de cidadão com envio de foto
+// Cadastro de cidadão
 export async function cadastrarCidadao(
     dados: NovoCidadaoRequest
 ): Promise<UsuarioResponse> {
+
     const formulario = new FormData();
 
     formulario.append("nome", dados.nome);
@@ -69,7 +70,7 @@ export async function cadastrarCidadao(
     });
 }
 
-// Mantém compatibilidade com possíveis outros arquivos
+// Mantém compatibilidade com outros arquivos
 export const cadastrarUsuario = cadastrarCidadao;
 
 export async function removerUsuario(id: string): Promise<void> {
@@ -77,4 +78,3 @@ export async function removerUsuario(id: string): Promise<void> {
         method: "DELETE",
     });
 }
-

@@ -1,9 +1,9 @@
-
 package br.com.sigaaspatinhas.backend.dto;
+
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 
-// DTO utilizado para representar os dados do cadastro de cidadão.
 public record NovoCidadaoRequest(
         String nome,
         String email,
@@ -12,6 +12,7 @@ public record NovoCidadaoRequest(
         String cpf,
         LocalDate dataNascimento,
         String telefone,
-        String cidade
+        String cidade,
+        MultipartFile foto
 ) {
 }

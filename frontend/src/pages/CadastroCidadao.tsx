@@ -1,7 +1,10 @@
 
 import React, { useEffect, useState } from "react";
-import { cadastrarCidadao } from "../services/usuarioService";
 import { useNavigate } from "react-router-dom";
+
+import { cadastrarCidadao } from "../services/usuarioService";
+import ErrorAlert from "../components/ErrorAlert";
+
 import {
     ArrowLeft,
     UserCircle,
@@ -21,9 +24,7 @@ const Toast = ({
 }) => (
     <div
         className={`fixed bottom-8 left-1/2 -translate-x-1/2 z-50 bg-[#571A00] text-[#FEE08A] border border-[#FEE08A] px-6 py-3 rounded-full shadow-xl font-bold text-sm transition-all duration-300 ${
-            show
-                ? "opacity-100"
-                : "opacity-0 pointer-events-none"
+            show ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
     >
         {message}
@@ -52,22 +53,7 @@ export const CadastroCidadao: React.FC = () => {
     const [termos, setTermos] = useState(false);
     const [loading, setLoading] = useState(false);
     const [showToast, setShowToast] = useState(false);
-    const [erro, setErro] = useState("");
-
-    // Libera a URL temporária da imagem quando ela mudar
-    useEffect(() => {
-        if (!foto) {
-            setFotoPreview(null);
-            return;
-        }
-
-        const preview = URL.createObjectURL(foto);
-        setFotoPreview(preview);
-
-        return () => {
-            URL.revokeObjectURL(preview);
-        };
-    }, [foto]);
+    const [erro, setErro] = useState<string | null>(null);
 
     // Validação das senhas
     const senhaCurta =
@@ -77,10 +63,17 @@ export const CadastroCidadao: React.FC = () => {
         confirmarSenha.length > 0 && senha !== confirmarSenha;
 
     const senhaValida =
-        senha.length >= SENHA_MIN &&
-        senha === confirmarSenha;
+        senha.length >= SENHA_MIN && senha === confirmarSenha;
 
-    // Formatação do CPF
+    // Libera a URL temporária da pré-visualização
+    useEffect(() => {
+        return () => {
+            if (fotoPreview) {
+                URL.revokeObjectURL(fotoPreview);
+            }
+        };
+    }, [fotoPreview]);
+
     const formatCPF = (value: string) => {
         return value
             .replace(/\D/g, "")
@@ -90,7 +83,6 @@ export const CadastroCidadao: React.FC = () => {
             .slice(0, 14);
     };
 
-    // Formatação do celular
     const formatCelular = (value: string) => {
         return value
             .replace(/\D/g, "")
@@ -99,13 +91,12 @@ export const CadastroCidadao: React.FC = () => {
             .slice(0, 15);
     };
 
-    // Seleção da foto
     const handleFotoChange = (
         e: React.ChangeEvent<HTMLInputElement>
     ) => {
-        const file = e.target.files?.[0];
+        const arquivo = e.target.files?.[0];
 
-        if (!file) return;
+        if (!arquivo) return;
 
         const formatosPermitidos = [
             "image/jpeg",
@@ -113,37 +104,29 @@ export const CadastroCidadao: React.FC = () => {
             "image/webp",
         ];
 
-        if (!formatosPermitidos.includes(file.type)) {
+        if (!formatosPermitidos.includes(arquivo.type)) {
             setErro("Selecione uma imagem JPG, PNG ou WEBP.");
             e.target.value = "";
             return;
         }
 
-        if (file.size > 5 * 1024 * 1024) {
-            setErro("A imagem deve ter no máximo 5 MB.");
-            e.target.value = "";
-            return;
-        }
-
-        setErro("");
-        setFoto(file);
+        setFoto(arquivo);
+        setFotoPreview(URL.createObjectURL(arquivo));
+        setErro(null);
     };
 
-    // Cadastro
     const handleContinuar = async (
-        e: React.FormEvent
+        e: React.FormEvent<HTMLFormElement>
     ) => {
         e.preventDefault();
-        setErro("");
+        setErro(null);
 
         if (
             !nome.trim() ||
             !cpf.trim() ||
             !nascimento ||
             !email.trim() ||
-            !celular.trim() ||
-            !senha ||
-            !confirmarSenha
+            !celular.trim()
         ) {
             setErro("Preencha todos os campos obrigatórios.");
             return;
@@ -160,42 +143,44 @@ export const CadastroCidadao: React.FC = () => {
         }
 
         const cpfSemFormatacao = cpf.replace(/\D/g, "");
+        const celularSemFormatacao = celular.replace(/\D/g, "");
 
         if (cpfSemFormatacao.length !== 11) {
             setErro("Informe um CPF válido.");
             return;
         }
 
-        const dataNascimento = new Date(
-            `${nascimento}T00:00:00`
-        );
+        if (celularSemFormatacao.length < 10) {
+            setErro("Informe um número de celular válido.");
+            return;
+        }
 
-        if (
-            Number.isNaN(dataNascimento.getTime()) ||
-            dataNascimento >= new Date()
-        ) {
-            setErro("Informe uma data de nascimento válida.");
+        if (new Date(nascimento) > new Date()) {
+            setErro("A data de nascimento não pode ser futura.");
             return;
         }
 
         setLoading(true);
 
         try {
-            await cadastrarCidadao({
+            const usuario = await cadastrarCidadao({
                 nome: nome.trim(),
                 email: email.trim(),
                 senha,
                 confirmarSenha,
                 cpf: cpfSemFormatacao,
                 dataNascimento: nascimento,
-                telefone: celular.replace(/\D/g, ""),
+                telefone: celularSemFormatacao,
                 cidade: cidade.trim(),
                 foto,
             });
 
+            console.log("Usuário cadastrado:", usuario);
+
             setShowToast(true);
 
             setTimeout(() => {
+                setShowToast(false);
                 navigate("/login");
             }, 1500);
 
@@ -214,6 +199,7 @@ export const CadastroCidadao: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-[#FFFDDD] text-[#571A00] flex flex-col">
+
             <Toast
                 message="Cadastro concluído com sucesso!"
                 show={showToast}
@@ -221,6 +207,7 @@ export const CadastroCidadao: React.FC = () => {
 
             <header className="w-full bg-[#571A00] text-[#FFFDDD]">
                 <div className="w-full px-6 sm:px-8 py-4 flex items-center justify-between">
+
                     <button
                         type="button"
                         onClick={() => navigate("/login")}
@@ -239,11 +226,14 @@ export const CadastroCidadao: React.FC = () => {
                     <div className="w-10 h-10 rounded-full border border-[#FFFDDD]/30 flex items-center justify-center">
                         <UserCircle className="w-6 h-6" />
                     </div>
+
                 </div>
             </header>
 
             <main className="w-full max-w-[680px] mx-auto px-4 py-8 flex flex-col items-center">
+
                 <div className="w-full flex flex-col items-center gap-2 mb-6">
+
                     <div className="px-4 py-1 rounded-full bg-[#FEE08A] text-[#571A00] text-xs font-bold uppercase tracking-widest">
                         SEU CUIDADO COMEÇA AQUI
                     </div>
@@ -257,6 +247,7 @@ export const CadastroCidadao: React.FC = () => {
                     </p>
 
                     <div className="w-full mt-4">
+
                         <div className="flex justify-between text-xs font-bold mb-1">
                             <span>Etapa 1 de 3</span>
                             <span>33%</span>
@@ -265,6 +256,7 @@ export const CadastroCidadao: React.FC = () => {
                         <div className="w-full h-2 bg-[#571A00]/20 rounded-full overflow-hidden">
                             <div className="h-full w-[33%] bg-[#FEE08A] rounded-full" />
                         </div>
+
                     </div>
                 </div>
 
@@ -272,13 +264,15 @@ export const CadastroCidadao: React.FC = () => {
                     onSubmit={handleContinuar}
                     className="w-full space-y-4"
                 >
-                    {/* Foto */}
+
+                    {/* Foto do cidadão */}
                     <div
                         className="border-2 border-dashed border-[#571A00] rounded-2xl p-8 text-center cursor-pointer hover:bg-[#571A00]/5 transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
                         onClick={() =>
                             document.getElementById("foto-input")?.click()
                         }
                     >
+
                         <input
                             id="foto-input"
                             type="file"
@@ -298,15 +292,20 @@ export const CadastroCidadao: React.FC = () => {
                         )}
 
                         <span className="block font-bold">
-                            {foto
-                                ? "Alterar sua foto"
-                                : "Adicionar sua foto"}
+                            {foto ? foto.name : "Adicionar sua foto"}
                         </span>
 
                         <span className="block text-xs mt-1">
-                            JPG, PNG ou WEBP (máximo 5 MB)
+                            JPG, PNG ou WEBP
                         </span>
+
                     </div>
+
+                    {/* Erros do cadastro */}
+                    <ErrorAlert
+                        message={erro}
+                        onClose={() => setErro(null)}
+                    />
 
                     {/* Nome */}
                     <div className="space-y-1">
@@ -316,7 +315,6 @@ export const CadastroCidadao: React.FC = () => {
 
                         <input
                             type="text"
-                            required
                             placeholder="Como prefere ser chamado(a)"
                             className="w-full p-4 rounded-full border border-[#571A00] bg-white transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-[#FEE08A]/60"
                             value={nome}
@@ -326,6 +324,7 @@ export const CadastroCidadao: React.FC = () => {
 
                     {/* CPF e nascimento */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
                         <div className="space-y-1">
                             <label className="text-xs font-bold">
                                 CPF*
@@ -333,7 +332,6 @@ export const CadastroCidadao: React.FC = () => {
 
                             <input
                                 type="text"
-                                required
                                 placeholder="000.000.000-00"
                                 className="w-full p-4 rounded-full border border-[#571A00] bg-white transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-[#FEE08A]/60"
                                 value={cpf}
@@ -350,7 +348,6 @@ export const CadastroCidadao: React.FC = () => {
 
                             <input
                                 type="date"
-                                required
                                 className="w-full p-4 rounded-full border border-[#571A00] bg-white transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-[#FEE08A]/60"
                                 value={nascimento}
                                 onChange={(e) =>
@@ -358,6 +355,7 @@ export const CadastroCidadao: React.FC = () => {
                                 }
                             />
                         </div>
+
                     </div>
 
                     {/* E-mail */}
@@ -368,7 +366,6 @@ export const CadastroCidadao: React.FC = () => {
 
                         <input
                             type="email"
-                            required
                             placeholder="seuemail@exemplo.com"
                             className="w-full p-4 rounded-full border border-[#571A00] bg-white transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-[#FEE08A]/60"
                             value={email}
@@ -378,6 +375,7 @@ export const CadastroCidadao: React.FC = () => {
 
                     {/* Celular e cidade */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
                         <div className="space-y-1">
                             <label className="text-xs font-bold">
                                 Celular*
@@ -385,7 +383,6 @@ export const CadastroCidadao: React.FC = () => {
 
                             <input
                                 type="tel"
-                                required
                                 placeholder="(00) 00000-0000"
                                 className="w-full p-4 rounded-full border border-[#571A00] bg-white transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-[#FEE08A]/60"
                                 value={celular}
@@ -402,25 +399,26 @@ export const CadastroCidadao: React.FC = () => {
 
                             <input
                                 type="text"
-                                placeholder="São Paulo, SP"
+                                placeholder="Recife, PE"
                                 className="w-full p-4 rounded-full border border-[#571A00] bg-white transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-[#FEE08A]/60"
                                 value={cidade}
                                 onChange={(e) => setCidade(e.target.value)}
                             />
                         </div>
+
                     </div>
 
                     {/* Senha e confirmação */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
                         <div className="space-y-1">
-                            <label
-                                htmlFor="senha"
-                                className="text-xs font-bold"
-                            >
+
+                            <label htmlFor="senha" className="text-xs font-bold">
                                 Senha*
                             </label>
 
                             <div className="relative">
+
                                 <input
                                     id="senha"
                                     type={mostrarSenha ? "text" : "password"}
@@ -433,9 +431,7 @@ export const CadastroCidadao: React.FC = () => {
                                             : "border-[#571A00]"
                                     }`}
                                     value={senha}
-                                    onChange={(e) =>
-                                        setSenha(e.target.value)
-                                    }
+                                    onChange={(e) => setSenha(e.target.value)}
                                 />
 
                                 <button
@@ -456,6 +452,7 @@ export const CadastroCidadao: React.FC = () => {
                                         <Eye className="w-5 h-5" />
                                     )}
                                 </button>
+
                             </div>
 
                             {senhaCurta && (
@@ -463,9 +460,11 @@ export const CadastroCidadao: React.FC = () => {
                                     A senha precisa ter pelo menos {SENHA_MIN} caracteres.
                                 </p>
                             )}
+
                         </div>
 
                         <div className="space-y-1">
+
                             <label
                                 htmlFor="confirmar-senha"
                                 className="text-xs font-bold"
@@ -474,12 +473,11 @@ export const CadastroCidadao: React.FC = () => {
                             </label>
 
                             <div className="relative">
+
                                 <input
                                     id="confirmar-senha"
                                     type={
-                                        mostrarConfirmar
-                                            ? "text"
-                                            : "password"
+                                        mostrarConfirmar ? "text" : "password"
                                     }
                                     placeholder="Repita a senha"
                                     autoComplete="new-password"
@@ -513,6 +511,7 @@ export const CadastroCidadao: React.FC = () => {
                                         <Eye className="w-5 h-5" />
                                     )}
                                 </button>
+
                             </div>
 
                             {senhasDiferentes && (
@@ -520,21 +519,16 @@ export const CadastroCidadao: React.FC = () => {
                                     As senhas não coincidem.
                                 </p>
                             )}
+
                         </div>
+
                     </div>
 
-                    {/* Termos e mensagens */}
+                    {/* Termos e botão */}
                     <div className="bg-[#FEE08A] p-4 rounded-2xl space-y-4">
-                        {erro && (
-                            <p
-                                role="alert"
-                                className="text-sm font-bold text-red-700 text-center"
-                            >
-                                {erro}
-                            </p>
-                        )}
 
                         <label className="flex items-center gap-2 cursor-pointer">
+
                             <input
                                 type="checkbox"
                                 checked={termos}
@@ -547,16 +541,13 @@ export const CadastroCidadao: React.FC = () => {
                             <span className="text-sm text-[#571A00]">
                                 Li e aceito os Termos de Uso e a Política de Privacidade.
                             </span>
+
                         </label>
 
                         <button
                             type="submit"
                             className="w-full bg-[#571A00] text-[#FFFDDD] py-4 rounded-full font-bold transition-all duration-200 hover:-translate-y-0.5 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:translate-y-0 flex items-center justify-center gap-2"
-                            disabled={
-                                loading ||
-                                !termos ||
-                                !senhaValida
-                            }
+                            disabled={loading || !termos || !senhaValida}
                         >
                             {loading ? (
                                 <>
@@ -567,8 +558,11 @@ export const CadastroCidadao: React.FC = () => {
                                 "Continuar"
                             )}
                         </button>
+
                     </div>
+
                 </form>
+
             </main>
         </div>
     );

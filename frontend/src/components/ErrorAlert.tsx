@@ -1,9 +1,8 @@
-
 import React from "react";
-import { Xmark } from "iconoir-react";
+import {Xmark} from "iconoir-react";
 
 interface ErrorAlertProps {
-    message: string;
+    message: string | null;
     onClose?: () => void;
 }
 
@@ -43,7 +42,7 @@ const ErrorAlert: React.FC<ErrorAlertProps> = ({
                     className="text-red-700 hover:text-red-900"
                     aria-label="Fechar aviso"
                 >
-                    <Xmark className="w-5 h-5" />
+                    <Xmark className="w-5 h-5"/>
                 </button>
             )}
         </div>
@@ -51,4 +50,3 @@ const ErrorAlert: React.FC<ErrorAlertProps> = ({
 };
 
 export default ErrorAlert;
-
