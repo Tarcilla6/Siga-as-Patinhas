@@ -20,6 +20,7 @@ import { CadastroEscolha } from "./pages/CadastroEscolha";
 import { Adocao } from "./pages/Adocao";
 import { CadastroCuidador } from "./pages/CadastroCuidador";
 import { PerfilAnimal } from "./pages/PerfilAnimal";
+import PaginaEmDesenvolvimento from "./pages/PaginaEmDesenvolvimento";
 
 interface RotaProtegidaProps {
   children: React.ReactNode;
@@ -76,6 +77,15 @@ const App: React.FC = () => {
           <Route path="/cadastro/governo" element={<CadastroGoverno />} />
 
           <Route path="/dashboard" element={<Dashboard />} />
+
+          <Route path="/perfil" element={<PaginaEmDesenvolvimento />} />
+          <Route path="/editar-perfil" element={<PaginaEmDesenvolvimento />} />
+          <Route path="/configuracoes" element={<PaginaEmDesenvolvimento />} />
+          <Route path="/acessibilidade" element={<PaginaEmDesenvolvimento />} />
+          <Route path="/privacidade" element={<PaginaEmDesenvolvimento />} />
+          <Route path="/faq" element={<PaginaEmDesenvolvimento />} />
+          <Route path="/suporte" element={<PaginaEmDesenvolvimento />} />
+
         </Routes>
       </Router>
   );
