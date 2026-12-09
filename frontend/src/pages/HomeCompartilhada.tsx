@@ -234,25 +234,25 @@ const HomeCompartilhada: React.FC = () => {
             />
 
             {/* Conteúdo */}
-            <main className="flex-grow max-w-5xl mx-auto px-6 py-8 pb-28">
+            <main className="flex-grow w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:pb-8 pb-28 transition-all">
 
                 {/* Saudação */}
-                <section className="mb-6">
+                <section className="mb-8">
 
-                    <p className="text-sm font-medium text-[#571A00]/80">
+                    <p className="text-sm sm:text-base font-medium text-[#571A00]/80">
                         {saudacao()}, {primeiroNome}
                     </p>
 
-                    <div className="flex items-center justify-between mt-1">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between mt-1 gap-4">
 
-                        <h1 className="text-3xl font-bold text-[#571A00] font-serif">
+                        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#571A00] font-serif leading-tight">
                             Vamos cuidar juntos?
                         </h1>
 
-                        <div className="flex items-center gap-2 bg-[#AFCFFE] px-3 py-1.5 rounded-full">
-                            <User className="w-4 h-4 text-[#571A00]" />
+                        <div className="flex items-center gap-2 bg-[#AFCFFE] self-start px-4 py-2 rounded-full border border-[#571A00]/10 shadow-sm">
+                            <User className="w-4 h-4 sm:w-5 sm:h-5 text-[#571A00]" />
 
-                            <span className="text-xs font-bold text-[#571A00]">
+                            <span className="text-xs sm:text-sm font-bold text-[#571A00]">
                                 {perfilFormatado}
                             </span>
                         </div>
@@ -260,15 +260,15 @@ const HomeCompartilhada: React.FC = () => {
                     </div>
 
                     <div
-                        className="bg-[#FEE08A] p-4 rounded-2xl mt-4 flex items-center justify-between border border-[#571A00]">
+                        className="bg-[#FEE08A] p-4 sm:p-5 rounded-2xl mt-6 flex items-center justify-between border border-[#571A00] shadow-sm">
 
-                        <p className="text-[#571A00] font-medium text-xs max-w-[70%]">
+                        <p className="text-[#571A00] font-medium text-xs sm:text-sm max-w-[70%]">
                             A base é compartilhada por Cidadão, ONG e Governo.
                         </p>
 
                         <button
                             onClick={() => setIsSidebarOpen(true)}
-                            className="bg-[#571A00] text-[#FFFDDD] px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer"
+                            className="bg-[#571A00] text-[#FFFDDD] px-6 py-2 rounded-full text-xs sm:text-sm font-bold cursor-pointer hover:bg-[#683117] transition-colors"
                         >
                             TROCAR
                         </button>
@@ -278,25 +278,27 @@ const HomeCompartilhada: React.FC = () => {
                 </section>
 
                 {/* Cards de ação */}
-                <section className="grid grid-cols-3 gap-3 mb-8">
+                <section className="grid grid-cols-3 gap-2 sm:gap-4 mb-10">
 
                     {acoes.map(({label, icon: Icon, action}) => (
                         <button
                             key={label}
                             onClick={action}
-                            className="bg-[#FEE08A] border border-[#571A00] p-4 rounded-2xl text-[#571A00] font-bold text-sm text-center flex flex-col items-center gap-2 transition-transform hover:-translate-y-0.5 active:scale-95 cursor-pointer"
+                            className="bg-[#FEE08A] border border-[#571A00] py-2.5 px-1.5 sm:p-4 rounded-2xl text-[#571A00] font-bold text-center flex flex-col items-center justify-center gap-1.5 sm:gap-2 min-h-[96px] sm:min-h-[110px] transition-all hover:-translate-y-1 hover:shadow-md active:scale-95 cursor-pointer leading-tight group"
                         >
-                            <Icon className="w-6 h-6" />
-                            {label}
+                            <Icon className="w-6 h-6 sm:w-7 sm:h-7 shrink-0 text-[#571A00] transition-transform group-hover:scale-105" />
+                            <span className="w-full text-center text-[10px] sm:text-xs md:text-sm font-bold tracking-tight line-clamp-2 px-0.5">
+                                {label}
+                            </span>
                         </button>
                     ))}
 
                 </section>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
 
                     {/* Animais em destaque */}
-                    <section>
+                    <section className="flex flex-col h-full bg-white/40 p-4 sm:p-5 rounded-3xl border border-[#571A00]/10 shadow-sm">
 
                         <div className="flex justify-between items-center mb-4">
 
@@ -423,7 +425,7 @@ const HomeCompartilhada: React.FC = () => {
                     </section>
 
                     {/* Próximo evento */}
-                    <section>
+                    <section className="flex flex-col h-full bg-white/40 p-4 sm:p-5 rounded-3xl border border-[#571A00]/10 shadow-sm">
 
                         <div className="flex justify-between items-center mb-4">
 
@@ -488,45 +490,45 @@ const HomeCompartilhada: React.FC = () => {
 
                     <div
                         onClick={() => mostrarToast(MSG_EM_DESENVOLVIMENTO)}
-                        className="bg-[#AFCFFE] p-4 rounded-2xl mb-4 flex items-center gap-4 cursor-pointer"
+                        className="bg-[#AFCFFE] p-4 sm:p-5 rounded-3xl mb-5 flex items-center gap-4 cursor-pointer border border-[#571A00]/20 shadow-sm transition-colors hover:border-[#571A00]/40"
                     >
 
-                        <div className="bg-[#571A00] p-2 rounded-xl text-[#FFFDDD]">
-                            <WarningTriangle className="w-5 h-5" />
+                        <div className="bg-[#571A00] p-2.5 rounded-2xl text-[#FFFDDD] shrink-0">
+                            <WarningTriangle className="w-5 h-5 sm:w-6 sm:h-6" />
                         </div>
 
-                        <div className="flex-grow">
-                            <p className="font-bold text-[#571A00] text-xs">
+                        <div className="flex-grow min-w-0">
+                            <p className="font-bold text-[#571A00]/80 text-[11px] sm:text-xs uppercase tracking-wider">
                                 #SP-2481 · EM ANÁLISE
                             </p>
 
-                            <p className="text-sm font-bold text-[#571A00]">
+                            <p className="text-sm sm:text-base font-bold text-[#571A00] truncate mt-0.5">
                                 Animal sem abrigo adequado
                             </p>
                         </div>
 
-                        <NavArrowRight className="text-[#571A00]"/>
+                        <NavArrowRight className="text-[#571A00] w-6 h-6 shrink-0"/>
 
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-                        <div className="bg-[#FEE08A] p-4 rounded-2xl text-center border border-[#571A00]">
-                            <p className="text-2xl font-bold text-[#571A00]">
+                        <div className="bg-[#FEE08A] p-4 sm:p-5 rounded-3xl text-center border border-[#571A00]/20 shadow-sm flex flex-col justify-center items-center">
+                            <p className="text-2xl sm:text-3xl font-bold text-[#571A00]">
                                 18
                             </p>
 
-                            <p className="text-[10px] text-[#571A00]">
+                            <p className="text-xs sm:text-sm font-medium text-[#571A00] mt-1">
                                 animais protegidos esta semana
                             </p>
                         </div>
 
-                        <div className="bg-white p-4 rounded-2xl text-center border border-[#571A00]">
-                            <p className="text-2xl font-bold text-[#571A00]">
+                        <div className="bg-white p-4 sm:p-5 rounded-3xl text-center border border-[#571A00]/20 shadow-sm flex flex-col justify-center items-center">
+                            <p className="text-2xl sm:text-3xl font-bold text-[#571A00]">
                                 7
                             </p>
 
-                            <p className="text-[10px] text-[#571A00]">
+                            <p className="text-xs sm:text-sm font-medium text-[#571A00] mt-1">
                                 casos com equipes mobilizadas
                             </p>
                         </div>
