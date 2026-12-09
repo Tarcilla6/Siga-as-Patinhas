@@ -125,6 +125,12 @@ public class EventoService {
 
         validarPermissaoEvento(evento, usuario);
 
+        if (evento.getInicio().isBefore(LocalDateTime.now())) {
+            throw new IllegalStateException(
+                    "Não é possível excluir um evento que já começou."
+            );
+        }
+
         eventoRepository.remover(eventoId);
     }
 
