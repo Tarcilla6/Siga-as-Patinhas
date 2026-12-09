@@ -531,7 +531,7 @@ try (Session sessao = sessionFactory.openSession()) {
 
 | Categoria | Tecnologia | Utilização |
 |---|---|---|
-| ☕ **Linguagem backend** | Java 21 | Desenvolvimento da lógica da aplicação. |
+| ☕ **Linguagem backend** | Java 25 (LTS) | Desenvolvimento da lógica da aplicação. |
 | ⚙️ **Framework backend** | Spring Boot | API REST e injeção de dependências. |
 | 📦 **Build e dependências** | Maven | Gerenciamento das dependências e execução do projeto. |
 | 🔗 **Persistência** | Hibernate | Mapeamento objeto-relacional e acesso ao banco. |
@@ -561,7 +561,7 @@ try (Session sessao = sessionFactory.openSession()) {
 
 ### 📋 10.1 Pré-requisitos
 
-- Java 21
+- Java 25 (LTS)
 - Maven
 - Node.js e npm (para o frontend)
 - Git
