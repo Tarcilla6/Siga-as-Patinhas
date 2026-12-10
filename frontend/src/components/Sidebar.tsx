@@ -131,14 +131,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
     ];
 
     // Gera as iniciais usando as duas primeiras palavras do nome
-    const iniciais =
+    const iniciais = (
         usuario?.nome
             ?.trim()
             .split(/\s+/)
             .filter(Boolean)
             .slice(0, 2)
-            .map((parte) => parte[0].toUpperCase())
-            .join("") || "U";
+            .map((parte) => parte[0]?.toUpperCase() || "")
+            .join("") || "U"
+    ).toUpperCase();
 
     const nomeUsuario = usuario?.nome || "Usuário";
     const perfilUsuario = usuario?.perfil || perfilAtivo || "Cidadão";
@@ -161,7 +162,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             {/* Sidebar Panel */}
             <div
-                className={`fixed top-0 right-0 h-full w-[320px] sm:w-[360px] bg-creme z-50 transform transition-transform duration-300 ease-in-out shadow-2xl overflow-y-auto ${
+                className={`fixed top-0 right-0 h-full w-[300px] sm:w-[360px] max-w-[85vw] bg-creme z-[60] transform transition-transform duration-300 ease-in-out shadow-2xl overflow-y-auto ${
                     isOpen ? "translate-x-0" : "translate-x-full"
                 }`}
             >
@@ -184,7 +185,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <div className="flex flex-col mb-8">
                         <div className="flex items-center space-x-4 mb-4">
                             {/* Avatar com a foto do usuário */}
-                            <div className="w-16 h-16 rounded-full bg-[#571A00] text-[#FFFDDD] flex items-center justify-center text-xl font-bold shrink-0 overflow-hidden">
+                            <div className="w-16 h-16 rounded-full bg-[#571A00] text-[#FFFDDD] flex items-center justify-center text-xl font-bold uppercase shrink-0 overflow-hidden">
                                 {fotoCompleta && !erroFoto ? (
                                     <img
                                         src={fotoCompleta}
