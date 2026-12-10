@@ -711,7 +711,7 @@ A primeira versão dos repositories usava **Spring Data JPA** (`JpaRepository`).
 |---|---|---|
 | Tarcilla Maria | 🎨 UX / Documentação | Criação do repositório, teste de validação do frontend, analise das leis de nielsen |
 | Bruna Francisca | 🎨 UX / Documentação | Criação e primeira versão do README |
-| Antônio Henrique | 🎨 UX / Documentação | [Detalhar tarefas realizadas] |
+| Antônio Henrique | 🎨 UX / Documentação | [Documentação e relatórios UX/UI|
 | Luísa Geórgia | 💻 Frontend | [Detalhar tarefas realizadas] |
 | Mayara Eduarda | 💻 Frontend | Desenvolveu todo o frontend, escolheu a task de tecnologias do frontend, design system, DTO de cidadão |
 | Maria Gabriella | 💻 Frontend | Organização e divisão das atividades e responsabilidades de cada integrante do grupo. Apoio na organização do frontend, auxiliando na separação e classificação das telas por ordem de prioridade e importância, para orientar a sequência de desenvolvimento. Elaboração e organização de documentos ao longo das etapas do projeto. Apoio na documentação e no registro da evolução do projeto. Criação e inclusão do DTO EventoResponse no backend, com envio do código ao GitHub.|
